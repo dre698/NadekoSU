@@ -867,6 +867,10 @@ Important Note:\n
     <string name="theme_category_home_card_summary">Home layout and cards</string>
     <string name="theme_category_top_bar_summary">Blur and appearance of the top bar</string>
     <string name="theme_category_bottom_bar_summary">Tab icons, liquid glass and badges</string>
+    <string name="home_dynamic_bg_title" translatable="false">Dynamic card background</string>
+    <string name="home_dynamic_bg_summary" translatable="false">MP4 or animated WebP/GIF behind the home status card</string>
+    <string name="home_dynamic_bg_set" translatable="false">Custom file is set. Tap to change</string>
+    <string name="home_dynamic_bg_reset" translatable="false">Remove dynamic background</string>
     <string name="home_layout_classic" translatable="false">Classic</string>
     <string name="home_layout_immersive" translatable="false">Immersive</string>
     <string name="bottom_bar_icon_title" translatable="false">%1$s tab icon</string>

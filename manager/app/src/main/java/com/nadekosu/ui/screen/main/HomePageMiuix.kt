@@ -102,7 +102,9 @@ import com.nadekosu.ui.navigation.Route
 import com.nadekosu.ui.theme.CardConfig
 import com.nadekosu.ui.theme.NadekoMiuixTheme
 import com.nadekosu.ui.theme.ThemeConfig
+import com.nadekosu.ui.component.DynamicCardBackground
 import com.nadekosu.ui.util.HomeBannerStorage
+import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import com.nadekosu.ui.util.LocalPermissionRequestInterface
 import com.nadekosu.ui.util.LocalSnackbarHost
 import com.nadekosu.ui.util.downloader.downloadManagerUpdate
@@ -175,6 +177,8 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
     val bannerFile = remember(uiState.homeBannerFile) {
         HomeBannerStorage.fileOf(context, uiState.homeBannerFile)
     }
+    remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
+    val dynamicFile = if (dashboard) HomeDynamicBackgroundStorage.file else null
 
     Scaffold(
         topBar = {
@@ -241,6 +245,7 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
                                 moduleUpdateCount = moduleUpdateCount,
                                 big = dashboard,
                                 bannerFile = if (dashboard) bannerFile else null,
+                                dynamicFile = dynamicFile,
                                 onClickInstall = {
                                     navigator.push(Route.Install(preselectedKernelUri = null))
                                 },
@@ -396,6 +401,7 @@ private fun MiuixStatusCard(
     moduleUpdateCount: Int,
     big: Boolean,
     bannerFile: java.io.File?,
+    dynamicFile: java.io.File?,
     onClickInstall: () -> Unit,
     onClickJailbreak: () -> Unit,
 ) {
@@ -447,7 +453,7 @@ private fun MiuixStatusCard(
                     uiState.systemInfo.moduleCount
                 )
             }
-            val hasBanner = bannerFile != null
+            val hasBanner = bannerFile != null || dynamicFile != null
             val versionLabel = stringResource(R.string.version)
             val versionText = buildString {
                 append(systemStatus.ksuVersion ?: 0)
@@ -470,6 +476,12 @@ private fun MiuixStatusCard(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .matchParentSize()
+                        )
+                    }
+                    if (dynamicFile != null) {
+                        DynamicCardBackground(
+                            file = dynamicFile,
+                            modifier = Modifier.matchParentSize(),
                         )
                     }
                     if (big) {

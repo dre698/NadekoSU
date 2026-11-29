@@ -115,6 +115,10 @@ import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
+import com.nadekosu.ui.screen.themeSettings.component.rememberDynamicBackgroundPicker
+import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
+import androidx.compose.material.icons.rounded.PlayArrow
+import kotlinx.coroutines.launch
 import com.nadekosu.ui.screen.themeSettings.component.rememberHomeBannerPicker
 import com.nadekosu.ui.component.BottomBarIconImage
 import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
@@ -686,6 +690,10 @@ private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeV
     val context = LocalContext.current
     val isDashboard = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD
     val pickBanner = rememberHomeBannerPicker(homeViewModel)
+    val pickDynamic = rememberDynamicBackgroundPicker()
+    val dynamicScope = androidx.compose.runtime.rememberCoroutineScope()
+    remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
+    val dynamicFile = HomeDynamicBackgroundStorage.file
     SectionCard(ThemeSettingsCategory.HOME_CARD) {
         TabRowWithContour(
             tabs = listOf(
@@ -721,6 +729,22 @@ private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeV
                     title = stringResource(R.string.home_banner_reset),
                     startAction = { PrefIcon(Icons.Rounded.Delete) },
                     onClick = { homeViewModel.handleHomeBannerReset(context) },
+                )
+            }
+            ArrowPreference(
+                title = stringResource(R.string.home_dynamic_bg_title),
+                summary = stringResource(
+                    if (dynamicFile != null) R.string.home_dynamic_bg_set
+                    else R.string.home_dynamic_bg_summary
+                ),
+                startAction = { PrefIcon(Icons.Rounded.PlayArrow) },
+                onClick = pickDynamic,
+            )
+            if (dynamicFile != null) {
+                ArrowPreference(
+                    title = stringResource(R.string.home_dynamic_bg_reset),
+                    startAction = { PrefIcon(Icons.Rounded.Delete) },
+                    onClick = { dynamicScope.launch { HomeDynamicBackgroundStorage.clear(context) } },
                 )
             }
         }

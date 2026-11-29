@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import com.nadekosu.data.appPreferences
@@ -100,6 +102,8 @@ class ModuleViewModel : ViewModel() {
                 null
             }
 
+            val bannerUrl = propBannerName?.takeIf { it.startsWith("https://", true) }
+
             val candidates = buildList {
                 if (!propBannerName.isNullOrBlank() && !propBannerName.startsWith("http", true)) {
                     add(propBannerName)
@@ -107,12 +111,15 @@ class ModuleViewModel : ViewModel() {
                 addAll(listOf("banner.webp", "banner.png", "banner.jpg", "banner.jpeg", "banner"))
             }.distinct()
 
-            var rawBytes: ByteArray? = null
-            for (name in candidates) {
-                val file = SuFile.open("/data/adb/modules/$dirId/$name")
-                if (file.exists() && file.isFile) {
-                    rawBytes = file.newInputStream().use { it.readBytes() }
-                    break
+            // banner=https://... in module.prop: fetch it (cached on disk), fall back to local files
+            var rawBytes: ByteArray? = bannerUrl?.let { fetchRemoteBanner(dirId, it) }
+            if (rawBytes == null) {
+                for (name in candidates) {
+                    val file = SuFile.open("/data/adb/modules/$dirId/$name")
+                    if (file.exists() && file.isFile) {
+                        rawBytes = file.newInputStream().use { it.readBytes() }
+                        break
+                    }
                 }
             }
             rawBytes?.let { decodeSampledBitmap(it, targetWidthPx = 720) }?.asImageBitmap()
@@ -123,6 +130,52 @@ class ModuleViewModel : ViewModel() {
 
         _uiState.update { state ->
             state.copy(moduleBanners = state.moduleBanners + (dirId to decoded))
+        }
+    }
+
+    /**
+     * Downloads a module banner from an https URL and caches it in the app cache dir.
+     * The cache key includes the URL, so changing banner= in module.prop fetches the new image.
+     * Returns null when offline, too large, or not reachable (caller falls back to local files).
+     */
+    private fun fetchRemoteBanner(dirId: String, url: String): ByteArray? {
+        val dir = File(ksuApp.cacheDir, "module_banners").apply { mkdirs() }
+        val cached = File(dir, "${dirId}_${url.hashCode().toUInt().toString(16)}")
+        if (cached.isFile && cached.length() > 0) {
+            return runCatching { cached.readBytes() }.getOrNull()
+        }
+        return try {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000
+                readTimeout = 10000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "NadekoSU")
+            }
+            try {
+                if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
+                val maxBytes = 8 * 1024 * 1024
+                val bytes = conn.inputStream.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        if (out.size() > maxBytes) return null
+                    }
+                    out.toByteArray()
+                }
+                if (bytes.isEmpty()) return null
+                // Drop older cached copies for this module, then store the new one
+                dir.listFiles { f -> f.name.startsWith("${dirId}_") }?.forEach { it.delete() }
+                runCatching { cached.writeBytes(bytes) }
+                bytes
+            } finally {
+                conn.disconnect()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "fetch module banner failed $dirId: ${e.message}")
+            null
         }
     }
 

@@ -867,6 +867,8 @@ Important Note:\n
     <string name="theme_category_home_card_summary">Home layout and cards</string>
     <string name="theme_category_top_bar_summary">Blur and appearance of the top bar</string>
     <string name="theme_category_bottom_bar_summary">Tab icons, liquid glass and badges</string>
+    <string name="home_layout_classic" translatable="false">Classic</string>
+    <string name="home_layout_immersive" translatable="false">Immersive</string>
     <string name="bottom_bar_icon_title" translatable="false">%1$s tab icon</string>
     <string name="bottom_bar_icon_default" translatable="false">Follows the built-in icon · tap to choose an image</string>
     <string name="bottom_bar_icon_custom" translatable="false">Using a custom image · tap to replace</string>

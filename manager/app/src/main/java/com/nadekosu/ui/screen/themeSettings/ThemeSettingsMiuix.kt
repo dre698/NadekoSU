@@ -168,6 +168,9 @@ private fun MiuixThemeSettingsContent() {
     val previewState = ThemePreviewState(
         dashboardLayout = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD,
         hasBanner = homeUiState.homeBannerFile != null,
+        bannerFile = remember(homeUiState.homeBannerFile) {
+            com.nadekosu.ui.util.HomeBannerStorage.fileOf(context, homeUiState.homeBannerFile)
+        },
         simpleMode = homeUiState.isSimpleMode,
         showHomeCardIcons = homeUiState.showHomeCardIcons,
         hideLinkCard = homeUiState.isHideLinkCard,
@@ -684,22 +687,25 @@ private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeV
     val isDashboard = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD
     val pickBanner = rememberHomeBannerPicker(homeViewModel)
     SectionCard(ThemeSettingsCategory.HOME_CARD) {
-        ChoicePreference(
-            title = stringResource(R.string.home_layout_style),
-            items = listOf(
-                stringResource(R.string.home_layout_circle),
-                stringResource(R.string.home_layout_dashboard),
+        TabRowWithContour(
+            tabs = listOf(
+                stringResource(R.string.home_layout_classic),
+                stringResource(R.string.home_layout_immersive),
             ),
-            startAction = { PrefIcon(Icons.Rounded.Dashboard) },
-            selectedIndex = HomeLayoutStyle.supported.indexOf(homeUiState.homeLayoutStyle)
-                .coerceAtLeast(0),
-            onSelectedIndexChange = { index ->
+            selectedTabIndex = if (isDashboard) 1 else 0,
+            onTabSelected = { index ->
                 homeViewModel.handleHomeLayoutStyleChange(
                     context,
-                    HomeLayoutStyle.supported.getOrElse(index) { HomeLayoutStyle.DEFAULT }
+                    if (index == 1) HomeLayoutStyle.DASHBOARD else HomeLayoutStyle.CIRCLE
                 )
             },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            colors = TabRowDefaults.tabRowColors(
+                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                selectedBackgroundColor = MiuixTheme.colorScheme.surfaceContainer,
+            ),
         )
+        HorizontalDivider()
         if (isDashboard) {
             ArrowPreference(
                 title = stringResource(R.string.home_banner_pick),

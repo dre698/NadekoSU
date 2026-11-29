@@ -94,6 +94,7 @@ enum class ThemeSettingsCategory(
 data class ThemePreviewState(
     val dashboardLayout: Boolean = false,
     val hasBanner: Boolean = false,
+    val bannerFile: java.io.File? = null,
     val simpleMode: Boolean = false,
     val showHomeCardIcons: Boolean = false,
     val hideLinkCard: Boolean = false,
@@ -432,13 +433,25 @@ private fun MiuixPreviewInfoCard(
 private fun MiuixDashboardHome(state: ThemePreviewState, cardAlpha: Float) {
     val colors = previewColors()
     val status = miuixPreviewStatusColors(colors)
+    val banner = state.bannerFile
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(34.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(status.card.copy(alpha = cardAlpha))
+            .then(
+                if (banner == null) Modifier.background(status.card.copy(alpha = cardAlpha))
+                else Modifier
+            )
     ) {
+        if (banner != null) {
+            AsyncImage(
+                model = banner,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
         // Ring with a check, partly cut off by the card edge like the real hero
         Box(
             modifier = Modifier
@@ -461,8 +474,8 @@ private fun MiuixDashboardHome(state: ThemePreviewState, cardAlpha: Float) {
                 modifier = Modifier.align(Alignment.BottomStart),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Bar(25.dp, 5.5.dp, status.title)
-                Bar(24.dp, 2.5.dp, status.subtitle)
+                Bar(25.dp, 5.5.dp, if (banner != null) Color.White else status.title)
+                Bar(24.dp, 2.5.dp, if (banner != null) Color.White.copy(alpha = 0.85f) else status.subtitle)
             }
         }
     }

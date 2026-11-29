@@ -472,7 +472,7 @@ private fun MiuixStatusCard(
                                 .matchParentSize()
                         )
                     }
-                    if (big && !hasBanner) {
+                    if (big) {
                         Icon(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -520,7 +520,7 @@ private fun MiuixStatusCard(
                             Text(
                                 text = if (big) "$versionLabel: $versionText" else summary,
                                 // keep the long version string clear of the big check icon
-                                modifier = if (big && !hasBanner) Modifier.fillMaxWidth(0.66f) else Modifier,
+                                modifier = if (big) Modifier.fillMaxWidth(0.66f) else Modifier,
                                 fontSize = 14.sp,
                                 fontFamily = if (big) FontFamily.Monospace else FontFamily.Default,
                                 color = if (hasBanner) Color.White.copy(alpha = 0.85f)

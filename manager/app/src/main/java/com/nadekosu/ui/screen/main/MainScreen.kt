@@ -111,7 +111,11 @@ fun MainScreen(pagerGestureMode: Int = 0) {
                         }
                         pagerState.animateScrollToPage(page, animationSpec = NavigationSpringSpec)
                     } finally {
-                        if (navJob[0] === self) isNavigating = false
+                        if (navJob[0] === self) {
+                            isNavigating = false
+                            // A touch can cut the animation short; the bar must follow the pager.
+                            if (pagerState.currentPage != page) uiSelectedPage = pagerState.currentPage
+                        }
                     }
                 }
             }
@@ -122,6 +126,15 @@ fun MainScreen(pagerGestureMode: Int = 0) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             // Follow swipes, but not the pages a tab tap passes through.
             if (navJob[0]?.isActive != true) uiSelectedPage = page
+        }
+    }
+
+    // Safety net: once the pager is idle and no tab tap is driving it, the bar mirrors the pager.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.isScrollInProgress }.collect { scrolling ->
+            if (!scrolling && navJob[0]?.isActive != true && uiSelectedPage != pagerState.currentPage) {
+                uiSelectedPage = pagerState.currentPage
+            }
         }
     }
 

@@ -79,9 +79,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nadekosu.ksuApp
+import com.nadekosu.ui.component.BottomBarIconImage
 import com.nadekosu.ui.component.FloatingBottomBar
 import com.nadekosu.ui.component.FloatingBottomBarItem
 import com.nadekosu.ui.component.StandardFloatingBottomBar
+import com.nadekosu.ui.component.iconSlot
 import com.nadekosu.ui.screen.BottomBarDestination
 import com.nadekosu.ui.theme.CardConfig
 import com.nadekosu.ui.theme.ThemeConfig
@@ -175,8 +177,9 @@ fun NavigationBar(
                                         else -> 0
                                     }
                                     val icon: @Composable () -> Unit = {
-                                        Icon(
-                                            imageVector = miuixNavIcon(destination),
+                                        BottomBarIconImage(
+                                            slot = destination.iconSlot,
+                                            fallback = miuixNavIcon(destination),
                                             contentDescription = stringResource(destination.label),
                                             tint = contentColor
                                         )
@@ -247,8 +250,9 @@ fun NavigationBar(
                                 else -> 0
                             }
                             val icon: @Composable () -> Unit = {
-                                Icon(
-                                    imageVector = if (index == page) destination.iconSelected else destination.iconNotSelected,
+                                BottomBarIconImage(
+                                    slot = destination.iconSlot,
+                                    fallback = if (index == page) destination.iconSelected else destination.iconNotSelected,
                                     contentDescription = stringResource(destination.label),
                                     tint = contentColor
                                 )
@@ -369,11 +373,11 @@ private fun NavigationRailItem(
                     )
                 }
             ) {
-                if (isSelected) {
-                    Icon(destination.iconSelected, stringResource(destination.label))
-                } else {
-                    Icon(destination.iconNotSelected, stringResource(destination.label))
-                }
+                BottomBarIconImage(
+                    slot = destination.iconSlot,
+                    fallback = if (isSelected) destination.iconSelected else destination.iconNotSelected,
+                    contentDescription = stringResource(destination.label)
+                )
             }
         },
         label = {

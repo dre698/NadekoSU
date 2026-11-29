@@ -115,6 +115,10 @@ import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
+import com.nadekosu.ui.component.BottomBarIconImage
+import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
+import com.nadekosu.ui.screen.themeSettings.component.rememberBottomBarIconActions
+import com.nadekosu.ui.util.BottomBarIconStorage
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
@@ -734,7 +738,40 @@ private fun MiuixTopBarCategory() {
 @Composable
 private fun MiuixBottomBarCategory(homeUiState: HomeUiState, homeViewModel: HomeViewModel) {
     val context = LocalContext.current
+    val iconActions = rememberBottomBarIconActions()
     SectionCard(ThemeSettingsCategory.BOTTOM_BAR) {
+        bottomBarIconRows.forEach { row ->
+            val custom = BottomBarIconStorage.paths[row.slot.key] != null
+            ArrowPreference(
+                title = stringResource(R.string.bottom_bar_icon_title, stringResource(row.label)),
+                summary = stringResource(
+                    if (custom) R.string.bottom_bar_icon_custom else R.string.bottom_bar_icon_default
+                ),
+                startAction = {
+                    BottomBarIconImage(
+                        slot = row.slot,
+                        fallback = row.fallback,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp),
+                        tint = MiuixTheme.colorScheme.onBackground,
+                    )
+                },
+                endActions = {
+                    if (custom) {
+                        Text(
+                            text = stringResource(R.string.bottom_bar_icon_clear),
+                            color = MiuixTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                                .background(MiuixTheme.colorScheme.primary)
+                                .clickable { iconActions.clear(row.slot) }
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                        )
+                    }
+                },
+                onClick = { iconActions.pick(row.slot) },
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SwitchPreference(
                 title = stringResource(R.string.settings_bottom_bar_liquid_glass),

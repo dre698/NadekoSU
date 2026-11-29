@@ -141,6 +141,10 @@ import com.nadekosu.ui.util.HomeBannerStorage
 import com.nadekosu.ui.component.ConfirmResult
 import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.component.rememberConfirmDialog
+import com.nadekosu.ui.component.BottomBarIconImage
+import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
+import com.nadekosu.ui.screen.themeSettings.component.rememberBottomBarIconActions
+import com.nadekosu.ui.util.BottomBarIconStorage
 import com.nadekosu.ui.component.settings.AppBackButton
 import com.nadekosu.ui.component.settings.SegmentedColumn
 import com.nadekosu.ui.component.settings.SegmentedColumnScope
@@ -953,6 +957,43 @@ private fun BottomBarSettings(
     homeViewModel: HomeViewModel,
 ) {
     val context = LocalContext.current
+    val iconActions = rememberBottomBarIconActions()
+    SegmentedColumn {
+        bottomBarIconRows.forEach { row ->
+            item {
+                val custom = BottomBarIconStorage.paths[row.slot.key] != null
+                SettingsBaseWidget(
+                    icon = null,
+                    iconPlaceholder = false,
+                    leadingContent = {
+                        BottomBarIconImage(
+                            slot = row.slot,
+                            fallback = row.fallback,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 16.dp),
+                        )
+                    },
+                    title = stringResource(
+                        R.string.bottom_bar_icon_title,
+                        stringResource(row.label)
+                    ),
+                    description = stringResource(
+                        if (custom) R.string.bottom_bar_icon_custom
+                        else R.string.bottom_bar_icon_default
+                    ),
+                    onClick = { iconActions.pick(row.slot) },
+                    trailingContent = {
+                        if (custom) {
+                            TextButton(onClick = { iconActions.clear(row.slot) }) {
+                                Text(stringResource(R.string.bottom_bar_icon_clear))
+                            }
+                        }
+                    }
+                )
+            }
+        }
+    }
+
     SegmentedColumn {
         item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SettingsSwitchWidget(

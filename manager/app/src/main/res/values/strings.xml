@@ -866,7 +866,11 @@ Important Note:\n
     <string name="theme_category_icon_text_summary">App icon and fonts</string>
     <string name="theme_category_home_card_summary">Home layout and cards</string>
     <string name="theme_category_top_bar_summary">Blur and appearance of the top bar</string>
-    <string name="theme_category_bottom_bar_summary">Liquid glass and badges</string>
+    <string name="theme_category_bottom_bar_summary">Tab icons, liquid glass and badges</string>
+    <string name="bottom_bar_icon_title" translatable="false">%1$s tab icon</string>
+    <string name="bottom_bar_icon_default" translatable="false">Follows the built-in icon · tap to choose an image</string>
+    <string name="bottom_bar_icon_custom" translatable="false">Using a custom image · tap to replace</string>
+    <string name="bottom_bar_icon_clear" translatable="false">Clear</string>
     <string name="theme_category_gestures_summary">Swipe and page gestures</string>
     <string name="theme_category_details_summary">Extra info and hidden items</string>
     <string name="theme_category_theme_summary">UI style and theme packages</string>

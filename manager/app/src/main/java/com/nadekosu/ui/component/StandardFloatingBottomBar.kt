@@ -219,11 +219,12 @@ private fun NavItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val icon: @Composable () -> Unit = {
-            Icon(
-                imageVector = if (selected) destination.iconSelected else destination.iconNotSelected,
+            BottomBarIconImage(
+                slot = destination.iconSlot,
+                fallback = if (selected) destination.iconSelected else destination.iconNotSelected,
                 contentDescription = label,
-                modifier = Modifier.size(IconSize),
                 tint = tint,
+                size = IconSize,
             )
         }
         if (count > 0) {

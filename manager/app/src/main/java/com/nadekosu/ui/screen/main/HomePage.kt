@@ -406,7 +406,7 @@ private fun MaterialHomePage(
 
                 // 链接卡片
                 if (!uiState.isSimpleMode && !uiState.isHideLinkCard) {
-                    LearnMoreCard(uiState.showHomeCardIcons)
+                    LearnMoreCard(uiState.showHomeCardIcons || uiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD)
                 }
 
                 Spacer(Modifier.height(bottomPadding))

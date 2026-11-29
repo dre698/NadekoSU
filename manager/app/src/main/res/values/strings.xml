@@ -860,7 +860,7 @@ Important Note:\n
     <string name="ui_style_miuix">Miuix</string>
     <string name="theme_remove_background">Remove background</string>
     <string name="miuix_more_options">More options</string>
-    <string name="miuix_more_options_summary">Language, display size, banner, background crop and predictive back are only in the Material UI. Tap to switch.</string>
+    <string name="miuix_more_options_summary">Language, display size, background crop and predictive back are only in the Material UI. Tap to switch.</string>
     <string name="theme_category_colors_summary">Monet, key color and palette</string>
     <string name="theme_category_background_summary">Image, darkness and transparency</string>
     <string name="theme_category_icon_text_summary">App icon and fonts</string>

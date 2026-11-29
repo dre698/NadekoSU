@@ -115,6 +115,7 @@ import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
+import com.nadekosu.ui.screen.themeSettings.component.rememberHomeBannerPicker
 import com.nadekosu.ui.component.BottomBarIconImage
 import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
 import com.nadekosu.ui.screen.themeSettings.component.rememberBottomBarIconActions
@@ -680,6 +681,8 @@ private fun MiuixIconTextCategory(state: SettingsUiState, viewModel: SettingsVie
 @Composable
 private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeViewModel) {
     val context = LocalContext.current
+    val isDashboard = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD
+    val pickBanner = rememberHomeBannerPicker(homeViewModel)
     SectionCard(ThemeSettingsCategory.HOME_CARD) {
         ChoicePreference(
             title = stringResource(R.string.home_layout_style),
@@ -697,6 +700,24 @@ private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeV
                 )
             },
         )
+        if (isDashboard) {
+            ArrowPreference(
+                title = stringResource(R.string.home_banner_pick),
+                summary = stringResource(
+                    if (homeUiState.homeBannerFile != null) R.string.home_banner_set
+                    else R.string.home_banner_pick_summary
+                ),
+                startAction = { PrefIcon(Icons.Rounded.Image) },
+                onClick = pickBanner,
+            )
+            if (homeUiState.homeBannerFile != null) {
+                ArrowPreference(
+                    title = stringResource(R.string.home_banner_reset),
+                    startAction = { PrefIcon(Icons.Rounded.Delete) },
+                    onClick = { homeViewModel.handleHomeBannerReset(context) },
+                )
+            }
+        }
         SwitchPreference(
             title = stringResource(R.string.simple_mode),
             summary = stringResource(R.string.simple_mode_summary),
@@ -704,13 +725,15 @@ private fun MiuixHomeCardCategory(homeUiState: HomeUiState, homeViewModel: HomeV
             checked = homeUiState.isSimpleMode,
             onCheckedChange = { homeViewModel.handleSimpleModeChange(context, it) },
         )
-        SwitchPreference(
-            title = stringResource(R.string.home_card_icons),
-            summary = stringResource(R.string.home_card_icons_summary),
-            startAction = { PrefIcon(Icons.Rounded.Badge) },
-            checked = homeUiState.showHomeCardIcons,
-            onCheckedChange = { homeViewModel.handleHomeCardIconsChange(context, it) },
-        )
+        if (!isDashboard) {
+            SwitchPreference(
+                title = stringResource(R.string.home_card_icons),
+                summary = stringResource(R.string.home_card_icons_summary),
+                startAction = { PrefIcon(Icons.Rounded.Badge) },
+                checked = homeUiState.showHomeCardIcons,
+                onCheckedChange = { homeViewModel.handleHomeCardIconsChange(context, it) },
+            )
+        }
     }
 }
 

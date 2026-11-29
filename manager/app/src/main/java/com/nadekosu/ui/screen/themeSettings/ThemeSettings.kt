@@ -505,7 +505,7 @@ private fun Context.backgroundCropSize(): Pair<Int, Int> {
     return displayMetrics.widthPixels to displayMetrics.heightPixels
 }
 
-private fun createBackgroundCropOutputUri(context: Context, prefix: String): Uri {
+internal fun createBackgroundCropOutputUri(context: Context, prefix: String): Uri {
     val outputFile = File(context.cacheDir, "${prefix}_${System.currentTimeMillis()}.jpg").apply {
         parentFile?.mkdirs()
         delete()
@@ -1354,7 +1354,7 @@ private fun HomeCardSettings(
             )
         }
 
-        item {
+        item(visible = homeUiState.homeLayoutStyle != HomeLayoutStyle.DASHBOARD) {
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.Badge,
                 title = stringResource(R.string.home_card_icons),

@@ -1,12 +1,12 @@
 package com.nadekosu.ui.component
 
+import android.content.Context
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
-import android.graphics.SurfaceTexture
 import android.graphics.drawable.AnimatedImageDrawable
-import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
-import android.view.Surface
+import android.view.View
 import android.view.TextureView
 import android.widget.ImageView
 import androidx.annotation.RequiresApi
@@ -18,6 +18,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
+import androidx.media3.exoplayer.ExoPlayer
 import java.io.File
 
 /**
@@ -35,63 +40,36 @@ fun DynamicCardBackground(file: File, modifier: Modifier = Modifier) {
 
 private class LoopingVideo(private val file: File) {
     private var view: TextureView? = null
-    private var surface: Surface? = null
-    private var player: MediaPlayer? = null
-    private var prepared = false
-    private var resumed = false
+    private var player: ExoPlayer? = null
     private var videoWidth = 0
     private var videoHeight = 0
+    private var resumed = false
 
-    fun attach(textureView: TextureView) {
+    private val layoutListener =
+        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyCenterCrop() }
+
+    fun attach(context: Context, textureView: TextureView) {
         view = textureView
-        textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-            override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {
-                surface = Surface(st)
-                open()
-            }
-
-            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {
-                applyCenterCrop()
-            }
-
-            override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                close()
-                surface?.release()
-                surface = null
-                return true
-            }
-
-            override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
+        textureView.addOnLayoutChangeListener(layoutListener)
+        player = ExoPlayer.Builder(context).build().apply {
+            volume = 0f
+            repeatMode = Player.REPEAT_MODE_ONE
+            // Muted background: skip decoding the audio track entirely.
+            trackSelectionParameters = trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+                .build()
+            setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
+            addListener(object : Player.Listener {
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    videoWidth = videoSize.width
+                    videoHeight = videoSize.height
+                    applyCenterCrop()
+                }
+            })
+            setVideoTextureView(textureView)
+            playWhenReady = resumed
+            prepare()
         }
-    }
-
-    private fun open() {
-        close()
-        runCatching {
-            val mp = MediaPlayer()
-            player = mp
-            mp.setDataSource(file.absolutePath)
-            mp.setSurface(surface)
-            mp.isLooping = true
-            mp.setVolume(0f, 0f)
-            mp.setOnVideoSizeChangedListener { _, w, h ->
-                videoWidth = w
-                videoHeight = h
-                applyCenterCrop()
-            }
-            mp.setOnPreparedListener {
-                prepared = true
-                if (resumed) it.start()
-            }
-            mp.setOnErrorListener { _, _, _ -> true }
-            mp.prepareAsync()
-        }.onFailure { close() }
-    }
-
-    private fun close() {
-        prepared = false
-        runCatching { player?.release() }
-        player = null
     }
 
     /** TextureView stretches the video to the view; scale it back so it fills the card cropped. */
@@ -107,19 +85,21 @@ private class LoopingVideo(private val file: File) {
 
     fun resume() {
         resumed = true
-        if (prepared) runCatching { player?.start() }
+        player?.playWhenReady = true
     }
 
     fun pause() {
         resumed = false
-        runCatching { if (player?.isPlaying == true) player?.pause() }
+        player?.playWhenReady = false
     }
 
     fun release() {
-        close()
-        surface?.release()
-        surface = null
-        view?.surfaceTextureListener = null
+        view?.let {
+            it.removeOnLayoutChangeListener(layoutListener)
+            player?.clearVideoTextureView(it)
+        }
+        player?.release()
+        player = null
         view = null
     }
 }
@@ -144,7 +124,7 @@ private fun VideoBackground(file: File, modifier: Modifier) {
     }
     AndroidView(
         modifier = modifier,
-        factory = { context -> TextureView(context).also { video.attach(it) } },
+        factory = { context -> TextureView(context).also { video.attach(context, it) } },
     )
 }
 

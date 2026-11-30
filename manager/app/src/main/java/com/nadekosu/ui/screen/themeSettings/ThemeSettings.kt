@@ -142,6 +142,9 @@ import com.nadekosu.ui.component.ConfirmResult
 import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.component.rememberConfirmDialog
 import com.nadekosu.ui.component.BottomBarIconImage
+import com.nadekosu.ui.screen.themeSettings.component.rememberDynamicBackgroundPicker
+import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
+import androidx.compose.material.icons.twotone.PlayArrow
 import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
 import com.nadekosu.ui.screen.themeSettings.component.rememberBottomBarIconActions
 import com.nadekosu.ui.util.BottomBarIconStorage
@@ -1078,6 +1081,10 @@ private fun HomeLayoutSettings(
     homeViewModel: HomeViewModel,
 ) {
     val context = LocalContext.current
+    val pickDynamic = rememberDynamicBackgroundPicker()
+    val dynamicScope = rememberCoroutineScope()
+    remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
+    val dynamicFile = HomeDynamicBackgroundStorage.file
     val bannerCropLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -1152,6 +1159,29 @@ private fun HomeLayoutSettings(
                 icon = Icons.TwoTone.Delete,
                 title = stringResource(R.string.home_banner_reset),
                 onClick = { homeViewModel.handleHomeBannerReset(context) }
+            )
+        }
+
+        item(visible = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD) {
+            SettingsBaseWidget(
+                icon = Icons.TwoTone.PlayArrow,
+                title = stringResource(R.string.home_dynamic_bg_title),
+                description = stringResource(
+                    if (dynamicFile != null) R.string.home_dynamic_bg_set
+                    else R.string.home_dynamic_bg_summary
+                ),
+                onClick = { pickDynamic() }
+            )
+        }
+
+        item(
+            visible = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD &&
+                dynamicFile != null
+        ) {
+            SettingsBaseWidget(
+                icon = Icons.TwoTone.Delete,
+                title = stringResource(R.string.home_dynamic_bg_reset),
+                onClick = { dynamicScope.launch { HomeDynamicBackgroundStorage.clear(context) } }
             )
         }
     }

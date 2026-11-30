@@ -11,7 +11,9 @@ import androidx.compose.material.icons.twotone.Security
 import androidx.compose.material.icons.twotone.Smartphone
 import androidx.compose.material.icons.twotone.Tag
 import androidx.compose.material.icons.twotone.Tune
+import com.nadekosu.ui.component.DynamicCardBackground
 import com.nadekosu.ui.component.ksuIsValid
+import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import com.nadekosu.ui.viewmodel.HomeViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -118,7 +120,9 @@ private fun DashboardHero(
     val bannerFile = remember(uiState.homeBannerFile) {
         HomeBannerStorage.fileOf(context, uiState.homeBannerFile)
     }
-    val hasImage = bannerFile != null
+    remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
+    val dynamicFile = HomeDynamicBackgroundStorage.file
+    val hasImage = bannerFile != null || dynamicFile != null
     val shape = RoundedCornerShape(28.dp)
     val baseColor = MaterialTheme.colorScheme.surfaceBright
     val contentColor = if (hasImage) Color.White else MaterialTheme.colorScheme.onSurface
@@ -156,6 +160,14 @@ private fun DashboardHero(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize(),
                 )
+            }
+            if (dynamicFile != null) {
+                DynamicCardBackground(
+                    file = dynamicFile,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+            if (hasImage) {
                 // Scrim keeps the white text readable on any picture.
                 Box(
                     modifier = Modifier

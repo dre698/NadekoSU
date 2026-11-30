@@ -42,6 +42,7 @@ static apk_sign_key_t apk_sign_keys[] = {
     { EXPECTED_SIZE_KSUN, EXPECTED_HASH_KSUN }, // KernelSU-Next/KernelSU-Next
     { EXPECTED_SIZE_RESUKISU, EXPECTED_HASH_RESUKISU }, // ReSukiSU/ReSukiSU
     { EXPECTED_SIZE_FINASU, EXPECTED_HASH_FINASU }, // FinaSU
+    { EXPECTED_SIZE_MAMBOSU, EXPECTED_HASH_MAMBOSU }, // MamboSU
 #ifdef EXPECTED_SIZE
     { EXPECTED_SIZE, EXPECTED_HASH }, // Custom
 #endif

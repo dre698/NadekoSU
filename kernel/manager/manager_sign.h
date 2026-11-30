@@ -37,6 +37,10 @@
 #define EXPECTED_SIZE_FINASU 0x2cc
 #define EXPECTED_HASH_FINASU "2d89b50aaf1db013c2b6738f973f48b62ea21a3a8d7216bfec3521065d448458"
 
+// MamboSU
+#define EXPECTED_SIZE_MAMBOSU 0x384
+#define EXPECTED_HASH_MAMBOSU "a9462b8b98ea1ca7901b0cbdcebfaa35f0aa95e51b01d66e6b6d2c81b97746d8"
+
 typedef struct {
     unsigned size;
     const char *sha256;

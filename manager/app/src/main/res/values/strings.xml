@@ -871,6 +871,16 @@ Important Note:\n
     <string name="home_dynamic_bg_summary" translatable="false">MP4 or animated WebP/GIF behind the home status card</string>
     <string name="home_dynamic_bg_set" translatable="false">Custom file is set. Tap to change</string>
     <string name="home_dynamic_bg_reset" translatable="false">Remove dynamic background</string>
+    <string name="home_dynamic_bg_empty" translatable="false">No dynamic wallpaper yet</string>
+    <string name="home_dynamic_bg_scale" translatable="false">Scale</string>
+    <string name="home_dynamic_bg_fit" translatable="false">Fit</string>
+    <string name="home_dynamic_bg_fill" translatable="false">Fill</string>
+    <string name="home_dynamic_bg_custom" translatable="false">Custom</string>
+    <string name="home_dynamic_bg_zoom" translatable="false">Zoom</string>
+    <string name="home_dynamic_bg_offset_x" translatable="false">Horizontal position</string>
+    <string name="home_dynamic_bg_offset_y" translatable="false">Vertical position</string>
+    <string name="home_dynamic_bg_choose" translatable="false">Choose MP4 / WebP</string>
+    <string name="home_dynamic_bg_footnote" translatable="false">One file up to %1$d MB. The card background is always muted.</string>
     <string name="home_layout_classic" translatable="false">Classic</string>
     <string name="home_layout_immersive" translatable="false">Immersive</string>
     <string name="bottom_bar_icon_title" translatable="false">%1$s tab icon</string>

@@ -78,6 +78,7 @@ import com.nadekosu.ui.screen.main.MainScreen
 import com.nadekosu.ui.screen.moduleRepo.ModuleRepoScreen
 import com.nadekosu.ui.screen.moduleRepo.OnlineModuleDetailScreen
 import com.nadekosu.ui.screen.susfs.SuSFSConfigScreen
+import com.nadekosu.ui.screen.themeSettings.DynamicCardBackgroundScreen
 import com.nadekosu.ui.screen.themeSettings.ThemeSettingsScreen
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.theme.backgroundImagePainter
@@ -436,6 +437,11 @@ fun NavContainer(
             entry<Route.ThemeSettings>(swipeDismiss = swipeBackDirection) {
                 ManagerNavEntry(interceptPredictiveBack, onBack, useBlur) {
                     ThemeSettingsScreen()
+                }
+            }
+            entry<Route.DynamicCardBackground>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(interceptPredictiveBack, onBack, useBlur) {
+                    DynamicCardBackgroundScreen()
                 }
             }
             entry<Route.SuSFSConfig>(swipeDismiss = swipeBackDirection) {

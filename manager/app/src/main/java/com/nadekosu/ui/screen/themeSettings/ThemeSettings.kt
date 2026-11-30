@@ -142,7 +142,7 @@ import com.nadekosu.ui.component.ConfirmResult
 import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.component.rememberConfirmDialog
 import com.nadekosu.ui.component.BottomBarIconImage
-import com.nadekosu.ui.screen.themeSettings.component.rememberDynamicBackgroundPicker
+import com.nadekosu.ui.navigation.Route
 import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import androidx.compose.material.icons.twotone.PlayArrow
 import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
@@ -1081,8 +1081,7 @@ private fun HomeLayoutSettings(
     homeViewModel: HomeViewModel,
 ) {
     val context = LocalContext.current
-    val pickDynamic = rememberDynamicBackgroundPicker()
-    val dynamicScope = rememberCoroutineScope()
+    val dynamicNavigator = LocalNavigator.current
     remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
     val dynamicFile = HomeDynamicBackgroundStorage.file
     val bannerCropLauncher = rememberLauncherForActivityResult(
@@ -1170,18 +1169,7 @@ private fun HomeLayoutSettings(
                     if (dynamicFile != null) R.string.home_dynamic_bg_set
                     else R.string.home_dynamic_bg_summary
                 ),
-                onClick = { pickDynamic() }
-            )
-        }
-
-        item(
-            visible = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD &&
-                dynamicFile != null
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Delete,
-                title = stringResource(R.string.home_dynamic_bg_reset),
-                onClick = { dynamicScope.launch { HomeDynamicBackgroundStorage.clear(context) } }
+                onClick = { dynamicNavigator.push(Route.DynamicCardBackground) }
             )
         }
     }

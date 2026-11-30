@@ -133,6 +133,10 @@ sealed interface Route : NavKey, Parcelable {
 
     @Parcelize
     @Serializable
+    data object DynamicCardBackground : Route
+
+    @Parcelize
+    @Serializable
     data object UmountManager : Route
 
     @Parcelize

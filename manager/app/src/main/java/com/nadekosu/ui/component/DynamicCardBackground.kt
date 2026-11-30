@@ -23,6 +23,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
+import com.nadekosu.ui.util.DynamicScaleMode
+import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import java.io.File
 
 /**
@@ -31,10 +33,14 @@ import java.io.File
  */
 @Composable
 fun DynamicCardBackground(file: File, modifier: Modifier = Modifier) {
+    val mode = HomeDynamicBackgroundStorage.scaleMode
+    val zoom = HomeDynamicBackgroundStorage.zoom
+    val offsetX = HomeDynamicBackgroundStorage.offsetX
+    val offsetY = HomeDynamicBackgroundStorage.offsetY
     if (file.extension.equals("mp4", ignoreCase = true)) {
-        VideoBackground(file, modifier)
+        VideoBackground(file, mode, zoom, offsetX, offsetY, modifier)
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        AnimatedImageBackground(file, modifier)
+        AnimatedImageBackground(file, mode, zoom, offsetX, offsetY, modifier)
     }
 }
 
@@ -44,9 +50,21 @@ private class LoopingVideo(private val file: File) {
     private var videoWidth = 0
     private var videoHeight = 0
     private var resumed = false
+    private var mode = DynamicScaleMode.FILL
+    private var zoom = 1f
+    private var offsetX = 0f
+    private var offsetY = 0f
 
     private val layoutListener =
-        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyCenterCrop() }
+        View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyTransform() }
+
+    fun setScale(mode: DynamicScaleMode, zoom: Float, offsetX: Float, offsetY: Float) {
+        this.mode = mode
+        this.zoom = zoom
+        this.offsetX = offsetX
+        this.offsetY = offsetY
+        applyTransform()
+    }
 
     fun attach(context: Context, textureView: TextureView) {
         view = textureView
@@ -63,7 +81,7 @@ private class LoopingVideo(private val file: File) {
                 override fun onVideoSizeChanged(videoSize: VideoSize) {
                     videoWidth = videoSize.width
                     videoHeight = videoSize.height
-                    applyCenterCrop()
+                    applyTransform()
                 }
             })
             setVideoTextureView(textureView)
@@ -72,15 +90,35 @@ private class LoopingVideo(private val file: File) {
         }
     }
 
-    /** TextureView stretches the video to the view; scale it back so it fills the card cropped. */
-    private fun applyCenterCrop() {
+    /** TextureView stretches the video to the view, so rebuild the aspect ratio per scale mode. */
+    private fun applyTransform() {
         val v = view ?: return
         if (videoWidth <= 0 || videoHeight <= 0 || v.width <= 0 || v.height <= 0) return
         val viewAspect = v.width.toFloat() / v.height
         val videoAspect = videoWidth.toFloat() / videoHeight
-        val sx = if (videoAspect > viewAspect) videoAspect / viewAspect else 1f
-        val sy = if (videoAspect > viewAspect) 1f else viewAspect / videoAspect
-        v.setTransform(Matrix().apply { setScale(sx, sy, v.width / 2f, v.height / 2f) })
+        val wider = videoAspect > viewAspect
+        val fillSx = if (wider) videoAspect / viewAspect else 1f
+        val fillSy = if (wider) 1f else viewAspect / videoAspect
+        val matrix = Matrix()
+        val cx = v.width / 2f
+        val cy = v.height / 2f
+        when (mode) {
+            DynamicScaleMode.FIT -> {
+                val sx = if (wider) 1f else videoAspect / viewAspect
+                val sy = if (wider) viewAspect / videoAspect else 1f
+                matrix.setScale(sx, sy, cx, cy)
+            }
+            DynamicScaleMode.FILL -> matrix.setScale(fillSx, fillSy, cx, cy)
+            DynamicScaleMode.CUSTOM -> {
+                val sx = fillSx * zoom
+                val sy = fillSy * zoom
+                matrix.setScale(sx, sy, cx, cy)
+                val overflowX = maxOf(0f, (v.width * sx - v.width) / 2f)
+                val overflowY = maxOf(0f, (v.height * sy - v.height) / 2f)
+                matrix.postTranslate(-offsetX * overflowX, -offsetY * overflowY)
+            }
+        }
+        v.setTransform(matrix)
     }
 
     fun resume() {
@@ -105,7 +143,14 @@ private class LoopingVideo(private val file: File) {
 }
 
 @Composable
-private fun VideoBackground(file: File, modifier: Modifier) {
+private fun VideoBackground(
+    file: File,
+    mode: DynamicScaleMode,
+    zoom: Float,
+    offsetX: Float,
+    offsetY: Float,
+    modifier: Modifier,
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val video = remember(file) { LoopingVideo(file) }
     DisposableEffect(video, lifecycleOwner) {
@@ -125,12 +170,20 @@ private fun VideoBackground(file: File, modifier: Modifier) {
     AndroidView(
         modifier = modifier,
         factory = { context -> TextureView(context).also { video.attach(context, it) } },
+        update = { video.setScale(mode, zoom, offsetX, offsetY) },
     )
 }
 
 @RequiresApi(Build.VERSION_CODES.P)
 @Composable
-private fun AnimatedImageBackground(file: File, modifier: Modifier) {
+private fun AnimatedImageBackground(
+    file: File,
+    mode: DynamicScaleMode,
+    zoom: Float,
+    offsetX: Float,
+    offsetY: Float,
+    modifier: Modifier,
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val drawable = remember(file) {
         runCatching { ImageDecoder.decodeDrawable(ImageDecoder.createSource(file)) }.getOrNull()
@@ -155,9 +208,24 @@ private fun AnimatedImageBackground(file: File, modifier: Modifier) {
         AndroidView(
             modifier = modifier,
             factory = { context ->
-                ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    setImageDrawable(drawable)
+                ImageView(context).apply { setImageDrawable(drawable) }
+            },
+            update = { image ->
+                image.scaleType = if (mode == DynamicScaleMode.FIT) {
+                    ImageView.ScaleType.FIT_CENTER
+                } else {
+                    ImageView.ScaleType.CENTER_CROP
+                }
+                val z = if (mode == DynamicScaleMode.CUSTOM) zoom else 1f
+                image.scaleX = z
+                image.scaleY = z
+                image.post {
+                    image.translationX = -offsetX * maxOf(0f, (image.width * z - image.width) / 2f)
+                    image.translationY = -offsetY * maxOf(0f, (image.height * z - image.height) / 2f)
+                    if (mode != DynamicScaleMode.CUSTOM) {
+                        image.translationX = 0f
+                        image.translationY = 0f
+                    }
                 }
             },
         )

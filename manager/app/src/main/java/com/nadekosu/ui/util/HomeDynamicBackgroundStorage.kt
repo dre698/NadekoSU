@@ -3,12 +3,15 @@ package com.nadekosu.ui.util
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.nadekosu.data.appPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+
+enum class DynamicScaleMode { FIT, FILL, CUSTOM }
 
 /**
  * Keeps the dynamic home card background (MP4, animated WebP or GIF) in app-private storage.
@@ -17,9 +20,23 @@ import java.io.File
 object HomeDynamicBackgroundStorage {
     private const val DIR = "home_dynamic_bg"
     private const val PREF_KEY = "home_dynamic_bg_file"
-    private const val MAX_BYTES = 64L * 1024 * 1024
+    private const val KEY_SCALE = "home_dynamic_bg_scale"
+    private const val KEY_ZOOM = "home_dynamic_bg_zoom"
+    private const val KEY_OFFSET_X = "home_dynamic_bg_offset_x"
+    private const val KEY_OFFSET_Y = "home_dynamic_bg_offset_y"
+    const val MAX_MB = 300
+    private const val MAX_BYTES = MAX_MB * 1024L * 1024L
 
     var file: File? by mutableStateOf(null)
+        private set
+
+    var scaleMode: DynamicScaleMode by mutableStateOf(DynamicScaleMode.FILL)
+        private set
+    var zoom by mutableFloatStateOf(1f)
+        private set
+    var offsetX by mutableFloatStateOf(0f)
+        private set
+    var offsetY by mutableFloatStateOf(0f)
         private set
 
     @Volatile
@@ -30,8 +47,34 @@ object HomeDynamicBackgroundStorage {
     fun ensureLoaded(context: Context) {
         if (loaded) return
         loaded = true
-        val name = context.appPreferences.getString(PREF_KEY) ?: return
+        val prefs = context.appPreferences
+        scaleMode = runCatching { DynamicScaleMode.valueOf(prefs.getString(KEY_SCALE) ?: "") }
+            .getOrDefault(DynamicScaleMode.FILL)
+        zoom = prefs.getFloat(KEY_ZOOM, 1f).coerceIn(1f, 3f)
+        offsetX = prefs.getFloat(KEY_OFFSET_X, 0f).coerceIn(-1f, 1f)
+        offsetY = prefs.getFloat(KEY_OFFSET_Y, 0f).coerceIn(-1f, 1f)
+        val name = prefs.getString(PREF_KEY) ?: return
         file = File(dir(context), name).takeIf { it.isFile }
+    }
+
+    fun setScaleMode(context: Context, mode: DynamicScaleMode) {
+        scaleMode = mode
+        context.appPreferences.putString(KEY_SCALE, mode.name)
+    }
+
+    fun setZoom(context: Context, value: Float) {
+        zoom = value.coerceIn(1f, 3f)
+        context.appPreferences.putFloat(KEY_ZOOM, zoom)
+    }
+
+    fun setOffsetX(context: Context, value: Float) {
+        offsetX = value.coerceIn(-1f, 1f)
+        context.appPreferences.putFloat(KEY_OFFSET_X, offsetX)
+    }
+
+    fun setOffsetY(context: Context, value: Float) {
+        offsetY = value.coerceIn(-1f, 1f)
+        context.appPreferences.putFloat(KEY_OFFSET_Y, offsetY)
     }
 
     private fun extensionFor(mime: String?): String? = when {

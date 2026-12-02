@@ -1,5 +1,5 @@
 # NadekoSU
-<img align='right' src='NadekoSU_blue.svg' width='220px' alt="NadekoSU Icon">
+<p align="right"><picture><source media="(prefers-color-scheme: dark)" srcset="NadekoSU-white.svg"><img src="NadekoSU-black.svg" width="220" alt="NadekoSU Icon"></picture></p>
 
 
 **English** | [简体中文](./zh/README.md)

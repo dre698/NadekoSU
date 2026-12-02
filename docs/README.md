@@ -4,7 +4,7 @@
 
 **English** | [简体中文](./zh/README.md)
 
-A based-on [`SukiSU-Ultra/SukiSU-Ultra`](https://github.com/SukiSU-Ultra/SukiSU-Ultra) fork, added some interesting changes, also make it more stable and build easily.
+A [`BakaSU`](https://github.com/Baka-SU/BakaSU) based fork with a reworked manager, extra kernel/userspace features, and an easier, more stable build.
 
 [![Latest release](https://img.shields.io/github/v/release/dre698/NadekoSU?label=Release&logo=github)](https://github.com/dre698/NadekoSU/releases/latest)
 [![Latest CI build (nightly.link)](https://img.shields.io/badge/nightly.link-Latest%20CI%20Build-800080)](https://nightly.link/dre698/NadekoSU/workflows/build-manager/main)
@@ -18,8 +18,15 @@ A based-on [`SukiSU-Ultra/SukiSU-Ultra`](https://github.com/SukiSU-Ultra/SukiSU-
 2. Module system based on [metamodules](https://kernelsu.org/guide/metamodule.html): Pluggable infrastructure for systemless modifications.
 3. [App Profile](https://kernelsu.org/guide/app-profile.html): Lock up the root power in a cage
 4. Support non-GKI and GKI 1.0
-5. Tweaks to the manager theme and the built-in susfs management tool.
-6. Multi manager support, for default [Official KernelSU](https://github.com/tiann/KernelSU)/[RKSU](https://github.com/rsuntk/KernelSU)/[MKSU](https://github.com/5ec1cff/KernelSU)/[SukiSU](https://github.com/SukiSU-Ultra/SukiSU-Ultra) is supported work as manager with NadekoSU's kernel
+5. Built-in susfs management tool
+6. Multi manager support: with `CONFIG_KSU_MULTI_MANAGER_SUPPORT` enabled (on by default in the CI LKM builds), the kernel also accepts these managers besides NadekoSU: [Official KernelSU](https://github.com/tiann/KernelSU), [RKSU](https://github.com/rsuntk/KernelSU), [MKSU](https://github.com/5ec1cff/KernelSU), [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra), [BakaSU](https://github.com/Baka-SU/BakaSU), [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next), [KOWX712](https://github.com/KOWX712/KernelSU), [FinaSU](https://github.com/LyraVoid/FinaSU) and [MamboSU](https://github.com/RapliVx/KernelSU)
+
+### What's new in NadekoSU
+
+- **Manager UI**: selectable Home layout (Circle UI / Dashboard UI), custom Home banner with crop, floating navigation bar, liquid glass bar on supported devices, and a redesigned Theme settings page
+- **Module repo**: choose the module source (KernelSU registry, community repositories, or a custom Magisk-format repo URL)
+- **Nadeko Hide**: hides selected boot properties early at boot, toggled in Settings or with `ksud boot-hide status|enable|disable`
+- **Build**: CI builds the manager, `ksud`, `ksuinit` and the LKMs (GKI 5.10 to 6.12), then publishes the APK as a GitHub release on `v*` tags
 
 ## Compatibility Status
 
@@ -38,30 +45,9 @@ A based-on [`SukiSU-Ultra/SukiSU-Ultra`](https://github.com/SukiSU-Ultra/SukiSU-
 - `Manual Hook` The most compatible Hook, support from Linux kernel 3.4 to Linux kernel 6.18
 - `SuSFS Inline Hook` An hook from [SuSFS](https://github.com/simonpunk/susfs4ksu), like `Manual Hook`, but provide from `SuSFS` project, not this project
 
-## Integration
+## Download
 
-See the [documentation](https://NadekoSU.github.io).
-
-## Translation
-
-If you need to submit a translation for the manager, please go to [Weblate](https://hosted.weblate.org/engage/nadekosu/).
-
-## Sponsor
-
-- [ShirkNeko](https://afdian.com/a/shirkneko) (maintainer of SukiSU)
-- [weishu](https://github.com/sponsors/tiann) (author of KernelSU)
-
-<details>
-<summary>ShirkNeko's sponsorship list</summary>
-
-- [Ktouls](https://github.com/Ktouls) Thanks so much for bringing me support.
-- [zaoqi123](https://github.com/zaoqi123) Thanks for the milk tea.
-- [wswzgdg](https://github.com/wswzgdg) Many thanks for supporting this project.
-- [yspbwx2010](https://github.com/yspbwx2010) Many thanks.
-- [DARKWWEE](https://github.com/DARKWWEE) 100 USDT
-- [Saksham Singla](https://github.com/TypeFlu) Provide and maintain the website
-- [OukaroMF](https://github.com/OukaroMF) Donation of website domain name
-</details>
+Get the latest APK from [Releases](https://github.com/dre698/NadekoSU/releases/latest), or a CI build from [nightly.link](https://nightly.link/dre698/NadekoSU/workflows/build-manager/main).
 
 ## License
 
@@ -69,18 +55,15 @@ If you need to submit a translation for the manager, please go to [Weblate](http
 - The images of the files `ic_launcher(?!.*alt.*).*` with anime character sticker are copyrighted by [怡子曰曰](https://space.bilibili.com/10545509), the Brand Intellectual Property in the images is owned by [明风 OuO](https://space.bilibili.com/274939213), and the vectorization is done by @MiRinChan. Before using these files, in addition to complying with [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt), you also need to comply with the authorization of the two authors to use these artistic contents.
 - Except for the files or directories mentioned above, all other parts are under [GPL-3.0 or later](https://www.gnu.org/licenses/gpl-3.0.html) license.
 
-## Localization
+## Translation
 
-Help translate NadekoSU on Weblate:
-
-https://hosted.weblate.org/engage/nadekosu/
-
-[![Localization Status](https://hosted.weblate.org/widget/nadekosu/multi-auto.svg)](https://hosted.weblate.org/engage/nadekosu/)
+To add or fix a manager translation, edit `manager/app/src/main/res/values-<code>/strings.xml` and open a pull request.
 
 ## Credit
 
 - [KernelSU](https://github.com/tiann/KernelSU): upstream
-- [SukiSU-Ultra/SukiSU-Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra): fork source
+- [Baka-SU/BakaSU](https://github.com/Baka-SU/BakaSU): fork source
+- [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra): upstream of BakaSU
 
 <details>
 <summary>SukiSU's credit</summary>

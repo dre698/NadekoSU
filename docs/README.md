@@ -1,5 +1,5 @@
 # NadekoSU
-<p align="right"><picture><source media="(prefers-color-scheme: dark)" srcset="NadekoSU-white.svg"><img src="NadekoSU-black.svg" width="220" alt="NadekoSU Icon"></picture></p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="NadekoSU-white.svg"><img align="right" src="NadekoSU-black.svg" width="120" alt="NadekoSU Icon"></picture>
 
 
 **English** | [简体中文](./zh/README.md)
@@ -19,7 +19,7 @@ A [`BakaSU`](https://github.com/Baka-SU/BakaSU) based fork with a reworked manag
 3. [App Profile](https://kernelsu.org/guide/app-profile.html): Lock up the root power in a cage
 4. Support non-GKI and GKI 1.0
 5. Built-in susfs management tool
-6. Multi manager support: with `CONFIG_KSU_MULTI_MANAGER_SUPPORT` enabled (on by default in the CI LKM builds), the kernel also accepts these managers besides NadekoSU: [Official KernelSU](https://github.com/tiann/KernelSU), [RKSU](https://github.com/rsuntk/KernelSU), [MKSU](https://github.com/5ec1cff/KernelSU), [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra), [BakaSU](https://github.com/Baka-SU/BakaSU), [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next), [KOWX712](https://github.com/KOWX712/KernelSU), [FinaSU](https://github.com/LyraVoid/FinaSU) and [MamboSU](https://github.com/RapliVx/KernelSU)
+6. Multi manager support: with `CONFIG_KSU_MULTI_MANAGER_SUPPORT` enabled (on by default in the CI LKM builds), the kernel also accepts these managers besides NadekoSU: [Official KernelSU](https://github.com/tiann/KernelSU), [RKSU](https://github.com/rsuntk/KernelSU), [MKSU](https://github.com/5ec1cff/KernelSU), [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra), [BakaSU](https://github.com/Baka-SU/BakaSU), [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next), [KowSU](https://github.com/KOWX712/KernelSU), [FinaSU](https://github.com/LyraVoid/FinaSU) and [MamboSU](https://github.com/RapliVx/KernelSU)
 
 ### What's new in NadekoSU
 

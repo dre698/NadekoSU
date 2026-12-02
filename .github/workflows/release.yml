@@ -16,12 +16,30 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download Manager artifacts
+      - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          path: manager
-          name: "Manager-release"
-          merge-multiple: true
+          path: artifacts
+
+      - name: Collect release files
+        run: |
+          mkdir -p dist
+          cp artifacts/Manager-release/*.apk dist/
+          for d in artifacts/*-lkm; do
+            [ -d "$d" ] || continue
+            arch=$(basename "$d")
+            arch="${arch%%-*}"
+            for f in "$d"/*.ko; do
+              [ -f "$f" ] || continue
+              cp "$f" "dist/${arch}_$(basename "$f")"
+            done
+          done
+          for d in artifacts/ksud-*; do
+            [ -d "$d" ] || continue
+            f=$(find "$d" -type f -name ksud -path "*/release/*" | head -n1)
+            [ -n "$f" ] && cp "$f" "dist/$(basename "$d")"
+          done
+          ls -lh dist
 
       - name: Check is rc tags
         id: is_rc_tag
@@ -36,5 +54,4 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           prerelease: ${{ steps.is_rc_tag.outputs.IS_RC_TAG == 'true' }}
-          files: |
-            manager/*.apk
+          files: dist/*

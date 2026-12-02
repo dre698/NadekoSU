@@ -31,6 +31,7 @@ object ThemePackageApplier {
         enableBlurExp = ThemeConfig.isEnableBlurExp,
         enableLiquidGlass = ThemeConfig.isEnableLiquidGlass,
         useBackgroundSeedColor = ThemeConfig.isUseBackgroundSeedColor,
+        useHomeCardSeedColor = ThemeConfig.isUseHomeCardSeedColor,
         highContrast = ThemeConfig.isHighContrastMode,
         homeLayoutStyle = home.homeLayoutStyle,
         showHomeCardIcons = home.showHomeCardIcons,
@@ -72,6 +73,7 @@ object ThemePackageApplier {
         BackgroundManager.saveEnableLiquidGlass(context, data.enableLiquidGlass)
         BackgroundManager.saveEnableBlurExp(context, data.enableBlurExp)
         BackgroundManager.saveUseBackgroundSeedColor(context, data.useBackgroundSeedColor)
+        BackgroundManager.saveUseHomeCardSeedColor(context, data.useHomeCardSeedColor)
         BackgroundManager.saveEnableHighContrastMode(context, data.highContrast)
         settingsViewModel.handleCardAlphaChange(context, data.cardAlpha)
         settingsViewModel.handleModuleBannerAlphaChange(context, data.moduleBannerAlpha)

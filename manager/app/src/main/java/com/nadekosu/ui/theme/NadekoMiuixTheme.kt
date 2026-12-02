@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.dynamiccolor.ColorSpec
+import com.nadekosu.ui.util.HomeCardSeedColor
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -36,7 +37,10 @@ fun NadekoMiuixTheme(content: @Composable () -> Unit) {
         ThemeColorSpec.Spec2021
     }
 
-    val keyColor: Color = if (ThemeConfig.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val homeCardSeed = HomeCardSeedColor.activeSeed()
+    val keyColor: Color = if (homeCardSeed != 0) {
+        Color(homeCardSeed)
+    } else if (ThemeConfig.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (darkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
     } else {
         Color(ThemeConfig.seedColor)

@@ -87,6 +87,8 @@ import com.nadekosu.data.appPreferences
 import com.nadekosu.ui.util.LocalBackgroundBlurAnchor
 import com.nadekosu.ui.util.LocalBlurState
 import com.nadekosu.ui.webui.MonetColorsProvider
+import com.nadekosu.ui.util.HomeCardSeedColor
+import com.nadekosu.ui.util.HomeCardSeedColorEffect
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -127,6 +129,7 @@ object ThemeConfig {
     var uiStyle by mutableStateOf(UiStyle.DEFAULT)
     var miuixMonet by mutableStateOf(false)
     var isUseBackgroundSeedColor by mutableStateOf(false)
+    var isUseHomeCardSeedColor by mutableStateOf(false)
 
     // 主题变化检测
     private var lastDarkModeState: Boolean? = null
@@ -319,6 +322,11 @@ object BackgroundManager {
         context.appPreferences.putBoolean("use_background_seed_color", enable)
     }
 
+    fun saveUseHomeCardSeedColor(context: Context, enable: Boolean) {
+        ThemeConfig.isUseHomeCardSeedColor = enable
+        context.appPreferences.putBoolean("use_home_card_seed_color", enable)
+    }
+
     fun saveEnableHighContrastMode(context: Context, enable: Boolean) {
         ThemeConfig.isHighContrastMode = enable
         context.appPreferences.putBoolean("high_contrast_mode", enable)
@@ -377,6 +385,7 @@ object BackgroundManager {
             prefs.getBoolean("enable_blur", false)
         )
         ThemeConfig.isUseBackgroundSeedColor = prefs.getBoolean("use_background_seed_color", false)
+        ThemeConfig.isUseHomeCardSeedColor = prefs.getBoolean("use_home_card_seed_color", false)
         ThemeConfig.isHighContrastMode = prefs.getBoolean("high_contrast_mode", false)
     }
 
@@ -438,6 +447,9 @@ fun KernelSUTheme(
 
     // 初始化主题
     ThemeInitializer(context = context, systemIsDark = systemIsDark)
+
+    // Keeps the home card seed color in sync with the banner / dynamic background
+    HomeCardSeedColorEffect(context)
 
     // 创建颜色方案
     val colorScheme = createColorScheme(darkTheme, dynamicColor)
@@ -934,7 +946,7 @@ private fun Offset.isUsable(): Boolean {
     return x.isFinite() && y.isFinite()
 }
 
-private suspend fun Bitmap.extractSeedColor(
+internal suspend fun Bitmap.extractSeedColor(
     maxColors: Int = 128,
     fallbackColorArgb: Int = -12417548
 ): Int = withContext(Dispatchers.IO) {
@@ -1387,8 +1399,13 @@ private fun createColorScheme(
     darkTheme: Boolean,
     dynamicColor: Boolean
 ): ColorScheme {
+    val homeCardSeed = HomeCardSeedColor.activeSeed()
     val seedColor =
         when {
+            homeCardSeed != 0 -> {
+                homeCardSeed
+            }
+
             dynamicColor && ThemeConfig.isUseBackgroundSeedColor && backgroundSeedColor != 0 -> {
                 backgroundSeedColor
             }

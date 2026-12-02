@@ -19,6 +19,7 @@ import com.nadekosu.getKernelVersion
 import com.nadekosu.ksuApp
 import com.nadekosu.data.susfs.SuSFSConfigHelper
 import com.nadekosu.ui.util.HomeBannerStorage
+import com.nadekosu.ui.util.HomeCardSeedColor
 import com.nadekosu.ui.util.getMetaModuleImplement
 import com.nadekosu.ui.util.getModuleCount
 import com.nadekosu.ui.util.getSELinuxStatus
@@ -372,6 +373,7 @@ class HomeViewModel : ViewModel() {
     fun handleHomeLayoutStyleChange(context: Context, value: String) {
         val style = HomeLayoutStyle.fromValue(value)
         context.appPreferences.putString(HomeLayoutStyle.PREF_KEY, style)
+        HomeCardSeedColor.isDashboard = style == HomeLayoutStyle.DASHBOARD
         _uiState.update { it.copy(homeLayoutStyle = style) }
     }
 
@@ -384,6 +386,7 @@ class HomeViewModel : ViewModel() {
             }
             val old = _uiState.value.homeBannerFile
             context.appPreferences.putString(HomeLayoutStyle.BANNER_PREF_KEY, name)
+            HomeCardSeedColor.bannerName = name
             _uiState.update { it.copy(homeBannerFile = name) }
             withContext(Dispatchers.IO) { HomeBannerStorage.delete(context, old) }
             onResult(true)
@@ -393,6 +396,7 @@ class HomeViewModel : ViewModel() {
     fun handleHomeBannerReset(context: Context) {
         val old = _uiState.value.homeBannerFile
         context.appPreferences.remove(HomeLayoutStyle.BANNER_PREF_KEY)
+        HomeCardSeedColor.bannerName = null
         _uiState.update { it.copy(homeBannerFile = null) }
         viewModelScope.launch(Dispatchers.IO) { HomeBannerStorage.delete(context, old) }
     }

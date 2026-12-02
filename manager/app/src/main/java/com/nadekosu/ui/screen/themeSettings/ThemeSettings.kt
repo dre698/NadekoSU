@@ -143,6 +143,7 @@ import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.component.rememberConfirmDialog
 import com.nadekosu.ui.component.BottomBarIconImage
 import com.nadekosu.ui.navigation.Route
+import com.nadekosu.ui.util.HomeCardSeedColor
 import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import androidx.compose.material.icons.twotone.PlayArrow
 import com.nadekosu.ui.screen.themeSettings.component.bottomBarIconRows
@@ -648,6 +649,19 @@ private fun ColorsSettings(state: SettingsUiState, viewModel: SettingsViewModel)
                         }
                     )
                 }
+            )
+        }
+
+        item(
+            visible = HomeCardSeedColor.bannerName != null || HomeDynamicBackgroundStorage.file != null,
+            topPadding = 1.dp,
+        ) {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.Palette,
+                title = stringResource(R.string.home_card_seed_color),
+                description = stringResource(R.string.home_card_seed_color_summary),
+                checked = ThemeConfig.isUseHomeCardSeedColor,
+                onCheckedChange = { BackgroundManager.saveUseHomeCardSeedColor(context, it) }
             )
         }
     }

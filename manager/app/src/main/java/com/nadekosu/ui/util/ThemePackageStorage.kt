@@ -36,6 +36,7 @@ data class ThemePackage(
     val enableBlurExp: Boolean = false,
     val enableLiquidGlass: Boolean = false,
     val useBackgroundSeedColor: Boolean = false,
+    val useHomeCardSeedColor: Boolean = false,
     val highContrast: Boolean = false,
     val homeLayoutStyle: String = HomeLayoutStyle.DEFAULT,
     val showHomeCardIcons: Boolean = true,
@@ -157,6 +158,7 @@ object ThemePackageStorage {
         .put("enableBlurExp", data.enableBlurExp)
         .put("enableLiquidGlass", data.enableLiquidGlass)
         .put("useBackgroundSeedColor", data.useBackgroundSeedColor)
+        .put("useHomeCardSeedColor", data.useHomeCardSeedColor)
         .put("highContrast", data.highContrast)
         .put("homeLayoutStyle", data.homeLayoutStyle)
         .put("showHomeCardIcons", data.showHomeCardIcons)
@@ -186,6 +188,7 @@ object ThemePackageStorage {
             enableBlurExp = json.optBoolean("enableBlurExp", defaults.enableBlurExp),
             enableLiquidGlass = json.optBoolean("enableLiquidGlass", defaults.enableLiquidGlass),
             useBackgroundSeedColor = json.optBoolean("useBackgroundSeedColor", defaults.useBackgroundSeedColor),
+            useHomeCardSeedColor = json.optBoolean("useHomeCardSeedColor", defaults.useHomeCardSeedColor),
             highContrast = json.optBoolean("highContrast", defaults.highContrast),
             homeLayoutStyle = HomeLayoutStyle.fromValue(json.optString("homeLayoutStyle")),
             showHomeCardIcons = json.optBoolean("showHomeCardIcons", defaults.showHomeCardIcons),

@@ -116,6 +116,7 @@ import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
 import com.nadekosu.ui.navigation.Route
+import com.nadekosu.ui.util.HomeCardSeedColor
 import com.nadekosu.ui.util.HomeDynamicBackgroundStorage
 import androidx.compose.material.icons.rounded.PlayArrow
 import kotlinx.coroutines.launch
@@ -558,6 +559,15 @@ private fun MiuixColorsCategory(state: SettingsUiState, viewModel: SettingsViewM
                 checked = state.useDynamicColor,
                 onCheckedChange = { viewModel.handleDynamicColorChange(context, it) },
             )
+            if (HomeCardSeedColor.bannerName != null || HomeDynamicBackgroundStorage.file != null) {
+                SwitchPreference(
+                    title = stringResource(R.string.home_card_seed_color),
+                    summary = stringResource(R.string.home_card_seed_color_summary),
+                    startAction = { PrefIcon(Icons.Rounded.Image) },
+                    checked = ThemeConfig.isUseHomeCardSeedColor,
+                    onCheckedChange = { BackgroundManager.saveUseHomeCardSeedColor(context, it) },
+                )
+            }
             if (!state.useDynamicColor) {
                 ChoicePreference(
                     title = stringResource(R.string.miuix_key_color),

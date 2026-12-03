@@ -594,7 +594,10 @@ private fun ColorsSettings(state: SettingsUiState, viewModel: SettingsViewModel)
             }
         }
 
-        item(topPadding = 1.dp) {
+        item(
+            visible = !HomeCardSeedColor.isFollowing(),
+            topPadding = 1.dp,
+        ) {
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.ColorLens,
                 title = stringResource(R.string.dynamic_color_title),
@@ -605,7 +608,20 @@ private fun ColorsSettings(state: SettingsUiState, viewModel: SettingsViewModel)
         }
 
         item(
-            visible = !state.useDynamicColor,
+            visible = HomeCardSeedColor.hasSource(),
+            topPadding = 1.dp,
+        ) {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.Palette,
+                title = stringResource(R.string.home_card_seed_color),
+                description = stringResource(R.string.home_card_seed_color_summary),
+                checked = ThemeConfig.isUseHomeCardSeedColor,
+                onCheckedChange = { BackgroundManager.saveUseHomeCardSeedColor(context, it) }
+            )
+        }
+
+        item(
+            visible = !state.useDynamicColor && !HomeCardSeedColor.isFollowing(),
             topPadding = 1.dp,
         ) { shape ->
             SettingsSurface(shape) {
@@ -614,7 +630,7 @@ private fun ColorsSettings(state: SettingsUiState, viewModel: SettingsViewModel)
         }
 
         item(
-            visible = !state.useDynamicColor,
+            visible = !state.useDynamicColor && !HomeCardSeedColor.isFollowing(),
             topPadding = 1.dp,
         ) {
             ThemeColorSelection(viewModel = viewModel)
@@ -649,19 +665,6 @@ private fun ColorsSettings(state: SettingsUiState, viewModel: SettingsViewModel)
                         }
                     )
                 }
-            )
-        }
-
-        item(
-            visible = HomeCardSeedColor.bannerName != null || HomeDynamicBackgroundStorage.file != null,
-            topPadding = 1.dp,
-        ) {
-            SettingsSwitchWidget(
-                icon = Icons.TwoTone.Palette,
-                title = stringResource(R.string.home_card_seed_color),
-                description = stringResource(R.string.home_card_seed_color_summary),
-                checked = ThemeConfig.isUseHomeCardSeedColor,
-                onCheckedChange = { BackgroundManager.saveUseHomeCardSeedColor(context, it) }
             )
         }
     }

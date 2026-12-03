@@ -32,6 +32,12 @@ object HomeCardSeedColor {
     var loaded by mutableStateOf(false)
         private set
 
+    /** True when there is a banner or dynamic background to take the color from. */
+    fun hasSource(): Boolean = bannerName != null || HomeDynamicBackgroundStorage.file != null
+
+    /** True while the theme follows the home card, so the manual color options are hidden. */
+    fun isFollowing(): Boolean = ThemeConfig.isUseHomeCardSeedColor && isDashboard && hasSource()
+
     /** 0 when the theme should not follow the home card. Reads snapshot state, safe in composition. */
     fun activeSeed(): Int =
         if (ThemeConfig.isUseHomeCardSeedColor && isDashboard && color != 0) color else 0

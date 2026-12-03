@@ -552,14 +552,16 @@ private fun MiuixColorsCategory(state: SettingsUiState, viewModel: SettingsViewM
             onCheckedChange = { BackgroundManager.saveMiuixMonet(context, it) },
         )
         if (ThemeConfig.miuixMonet) {
-            SwitchPreference(
-                title = stringResource(R.string.dynamic_color_title),
-                summary = stringResource(R.string.dynamic_color_summary),
-                startAction = { PrefIcon(Icons.Rounded.Palette) },
-                checked = state.useDynamicColor,
-                onCheckedChange = { viewModel.handleDynamicColorChange(context, it) },
-            )
-            if (HomeCardSeedColor.bannerName != null || HomeDynamicBackgroundStorage.file != null) {
+            if (!HomeCardSeedColor.isFollowing()) {
+                SwitchPreference(
+                    title = stringResource(R.string.dynamic_color_title),
+                    summary = stringResource(R.string.dynamic_color_summary),
+                    startAction = { PrefIcon(Icons.Rounded.Palette) },
+                    checked = state.useDynamicColor,
+                    onCheckedChange = { viewModel.handleDynamicColorChange(context, it) },
+                )
+            }
+            if (HomeCardSeedColor.hasSource()) {
                 SwitchPreference(
                     title = stringResource(R.string.home_card_seed_color),
                     summary = stringResource(R.string.home_card_seed_color_summary),
@@ -568,7 +570,7 @@ private fun MiuixColorsCategory(state: SettingsUiState, viewModel: SettingsViewM
                     onCheckedChange = { BackgroundManager.saveUseHomeCardSeedColor(context, it) },
                 )
             }
-            if (!state.useDynamicColor) {
+            if (!state.useDynamicColor && !HomeCardSeedColor.isFollowing()) {
                 ChoicePreference(
                     title = stringResource(R.string.miuix_key_color),
                     items = colorNames,

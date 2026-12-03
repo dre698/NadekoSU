@@ -35,6 +35,9 @@ GITHUB_REF_TYPE = os.environ.get("GITHUB_REF_TYPE")
 
 COMMIT_MAX_LENGTH = 1000
 
+# App icon used as the thumbnail of the APK card (JPEG, <=320px, <200kB)
+THUMB_PATH = Path(__file__).resolve().parent / "ksubot_thumb.jpg"
+
 commit_message = ''
 
 def _head_commit_message() -> str:
@@ -127,7 +130,8 @@ def detect_arch_from_filename(apk_path):
 def get_document_caption(apk_path):
     arch = detect_arch_from_filename(apk_path)
     if arch is None:
-        return RichBlockCaption(text=[RichTextBold("universal"), " (Universal Package)"])
+        # Universal APK: no caption
+        return None
     if arch == 'arm64-v8a':
         return RichBlockCaption(text=[RichTextBold(arch), " (Recommended for most devices)"])
     return RichBlockCaption(text=RichTextBold(arch))
@@ -200,22 +204,35 @@ async def main():
     await wait_for_bot_api()
     print("[+] Logging in Telegram with bot")
     bot = AsyncTeleBot(BOT_TOKEN)
-    rich_message = get_rich_message()
-    docs = []
-    for file in files:
-        if os.path.basename(file).find("debug") != -1:
-            # If the filename contains "debug", skip it.
-            continue
-        docs.append(InputRichBlockDocument(
-            document=InputMediaDocument(media=Path(file).resolve().as_uri()),
-            caption=get_document_caption(file)))
-    rich_message.blocks = docs + rich_message.blocks
+
+    def build_message(with_thumb: bool):
+        rich_message = get_rich_message()
+        docs = []
+        for file in files:
+            if os.path.basename(file).find("debug") != -1:
+                # If the filename contains "debug", skip it.
+                continue
+            media = InputMediaDocument(
+                media=Path(file).resolve().as_uri(),
+                thumbnail=THUMB_PATH.as_uri() if with_thumb else None)
+            docs.append(InputRichBlockDocument(document=media, caption=get_document_caption(file)))
+        rich_message.blocks = docs + rich_message.blocks
+        return rich_message
+
+    use_thumb = THUMB_PATH.is_file()
+    rich_message = build_message(use_thumb)
     print("[+] Rich message: ")
     print("---")
     print(rich_message.to_json())
     print("---")
     print("[+] Sending")
-    await send_rich_message(bot=bot, chat_id=CHAT_ID, rich_message=rich_message, message_thread_id=MESSAGE_THREAD_ID)
+    try:
+        await send_rich_message(bot=bot, chat_id=CHAT_ID, rich_message=rich_message, message_thread_id=MESSAGE_THREAD_ID)
+    except ApiTelegramException as e:
+        if not use_thumb:
+            raise
+        print(f"[!] Sending with thumbnail failed ({e}), retrying without thumbnail")
+        await send_rich_message(bot=bot, chat_id=CHAT_ID, rich_message=build_message(False), message_thread_id=MESSAGE_THREAD_ID)
     print("[+] Done!")
 
 if __name__ == "__main__":

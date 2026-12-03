@@ -459,7 +459,7 @@ private fun BackgroundCropScreen(
                                 .padding(start = 8.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
                     MiuixTextButton(
                         text = stringResource(R.string.background_crop_apply),
                         onClick = { cropCurrentImage() },

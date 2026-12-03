@@ -73,6 +73,9 @@ import com.nadekosu.R
 import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.theme.KernelSUTheme
 import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.util.LocalSnackbarHost
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.SnackbarHostState
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.data.UiStyle
 import com.nadekosu.ui.component.miuix.MiuixBarAction
@@ -181,10 +184,20 @@ class BackgroundCropActivity : ComponentActivity() {
     }
 }
 
-/** Wraps the crop screen in the Miuix theme when the Miuix style is active. */
+/**
+ * Wraps the crop screen in the Miuix theme when the Miuix style is active. This activity runs
+ * outside MainActivity, so the snackbar host that MiuixPageScaffold reads has to be provided here.
+ */
 @Composable
 private fun CropThemeHost(content: @Composable () -> Unit) {
-    if (ThemeConfig.uiStyle == UiStyle.MIUIX) NadekoMiuixTheme(content) else content()
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
+        val snackbarHostState = remember { SnackbarHostState() }
+        CompositionLocalProvider(LocalSnackbarHost provides snackbarHostState) {
+            NadekoMiuixTheme(content)
+        }
+    } else {
+        content()
+    }
 }
 
 @SuppressLint("AutoboxingStateCreation")

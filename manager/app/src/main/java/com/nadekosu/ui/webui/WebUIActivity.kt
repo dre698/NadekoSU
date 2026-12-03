@@ -21,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nadekosu.data.UiStyle
 import com.nadekosu.ksuApp
+import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.theme.KernelSUTheme
 import com.nadekosu.ui.viewmodel.ModuleViewModel
 
@@ -86,8 +88,12 @@ private fun MainContent(activity: ComponentActivity, onFinish: () -> Unit) {
 
     Crossfade(targetState = isLoading, animationSpec = tween(300)) { loading ->
         if (loading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                LoadingIndicator()
+            if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
+                MiuixWebUILoading()
+            } else {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    LoadingIndicator()
+                }
             }
         } else {
             WebUIScreen(webUIState = webUIState)

@@ -45,6 +45,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nadekosu.R
+import com.nadekosu.data.UiStyle
+import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.component.settings.SettingsTextFieldWidget
 
 @Composable
@@ -144,7 +146,12 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
         webUIState.onFileChooserResult(uris)
     }
 
-    when (val event = webUIState.uiEvent) {
+    val rawEvent = webUIState.uiEvent
+    val isMiuix = ThemeConfig.uiStyle == UiStyle.MIUIX
+    if (isMiuix) MiuixWebUIDialogHost(webUIState, rawEvent)
+
+    // The Material dialogs below only handle the events the Miuix host does not
+    when (val event = if (isMiuix && rawEvent.isJsDialog()) null else rawEvent) {
         is WebUIEvent.ShowAlert -> {
             var showDialog by remember(event) { mutableStateOf(true) }
 

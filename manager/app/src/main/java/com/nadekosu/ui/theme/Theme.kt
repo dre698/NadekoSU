@@ -476,12 +476,24 @@ fun KernelSUTheme(
             motionScheme = MotionScheme.expressive(),
             typography = generateTypography()
         ) {
-            MonetColorsProvider.UpdateCss()
+            MonetColorsProvider.UpdateCss(webUiColorScheme(darkTheme, MaterialTheme.colorScheme))
             Box(modifier = Modifier.fillMaxSize()) {
                 BackgroundLayer()
                 content()
             }
         }
+    }
+}
+
+/** WebUI CSS colors follow the Miuix key color while the Miuix style has Monet on. */
+@Composable
+private fun webUiColorScheme(darkTheme: Boolean, base: ColorScheme): ColorScheme {
+    if (ThemeConfig.uiStyle != UiStyle.MIUIX || !ThemeConfig.miuixMonet) return base
+    val key = miuixKeyColor(darkTheme)
+    val style = ThemeConfig.dynamicPaletteStyle
+    val spec = ThemeConfig.dynamicColorSpec
+    return remember(key, darkTheme, style, spec) {
+        dynamicColorScheme(seedColor = key, isDark = darkTheme, style = style, specVersion = spec)
     }
 }
 

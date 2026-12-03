@@ -23,7 +23,6 @@ import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
  */
 @Composable
 fun NadekoMiuixTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
     val darkTheme = ThemeConfig.forceDarkMode ?: isSystemInDarkTheme()
 
     val paletteStyle = try {
@@ -37,14 +36,7 @@ fun NadekoMiuixTheme(content: @Composable () -> Unit) {
         ThemeColorSpec.Spec2021
     }
 
-    val homeCardSeed = HomeCardSeedColor.activeSeed()
-    val keyColor: Color = if (homeCardSeed != 0) {
-        Color(homeCardSeed)
-    } else if (ThemeConfig.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (darkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
-    } else {
-        Color(ThemeConfig.seedColor)
-    }
+    val keyColor = miuixKeyColor(darkTheme)
 
     val monet = ThemeConfig.miuixMonet
     val mode = when (ThemeConfig.forceDarkMode) {
@@ -70,4 +62,18 @@ fun NadekoMiuixTheme(content: @Composable () -> Unit) {
             }
         }
     )
+}
+
+/** Theme color the Miuix style is tinted from: home card, system accent or the chosen seed color. */
+@Composable
+internal fun miuixKeyColor(darkTheme: Boolean): Color {
+    val context = LocalContext.current
+    val homeCardSeed = HomeCardSeedColor.activeSeed()
+    return if (homeCardSeed != 0) {
+        Color(homeCardSeed)
+    } else if (ThemeConfig.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (darkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
+    } else {
+        Color(ThemeConfig.seedColor)
+    }
 }

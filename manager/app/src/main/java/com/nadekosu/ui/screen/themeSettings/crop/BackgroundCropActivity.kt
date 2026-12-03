@@ -72,6 +72,20 @@ import androidx.compose.ui.window.PopupPositionProvider
 import com.nadekosu.R
 import com.nadekosu.ui.component.KeyPointSlider
 import com.nadekosu.ui.theme.KernelSUTheme
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.theme.ThemeConfig
+import com.nadekosu.data.UiStyle
+import com.nadekosu.ui.component.miuix.MiuixBarAction
+import com.nadekosu.ui.component.miuix.MiuixPageScaffold
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.Slider as MiuixSlider
+import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.Color
 import com.yalantis.ucrop.UCrop
 import com.yalantis.ucrop.callback.BitmapCropCallback
 import com.yalantis.ucrop.view.OverlayView
@@ -102,23 +116,25 @@ class BackgroundCropActivity : ComponentActivity() {
 
         setContent {
             KernelSUTheme {
-                BackgroundCropScreen(
-                    inputUri = inputUri,
-                    outputUri = outputUri,
-                    aspectRatioX = aspectRatioX,
-                    aspectRatioY = aspectRatioY,
-                    sourceImageAspectRatio = sourceImageAspectRatio,
-                    maxSizeX = maxSizeX,
-                    maxSizeY = maxSizeY,
-                    onCancel = {
-                        setResult(RESULT_CANCELED)
-                        finish()
-                    },
-                    onCropped = { uri, width, height, offsetX, offsetY ->
-                        finishWithResult(uri, width, height, offsetX, offsetY)
-                    },
-                    onError = ::finishWithError
-                )
+                CropThemeHost {
+                    BackgroundCropScreen(
+                        inputUri = inputUri,
+                        outputUri = outputUri,
+                        aspectRatioX = aspectRatioX,
+                        aspectRatioY = aspectRatioY,
+                        sourceImageAspectRatio = sourceImageAspectRatio,
+                        maxSizeX = maxSizeX,
+                        maxSizeY = maxSizeY,
+                        onCancel = {
+                            setResult(RESULT_CANCELED)
+                            finish()
+                        },
+                        onCropped = { uri, width, height, offsetX, offsetY ->
+                            finishWithResult(uri, width, height, offsetX, offsetY)
+                        },
+                        onError = ::finishWithError
+                    )
+                }
             }
         }
     }
@@ -165,6 +181,12 @@ class BackgroundCropActivity : ComponentActivity() {
     }
 }
 
+/** Wraps the crop screen in the Miuix theme when the Miuix style is active. */
+@Composable
+private fun CropThemeHost(content: @Composable () -> Unit) {
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX) NadekoMiuixTheme(content) else content()
+}
+
 @SuppressLint("AutoboxingStateCreation")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -190,9 +212,10 @@ private fun BackgroundCropScreen(
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
-    val primaryColor = MaterialTheme.colorScheme.primary.toArgb()
-    val onSurfaceColor = MaterialTheme.colorScheme.onSurface.toArgb()
-    val scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.58f).toArgb()
+    val isMiuix = ThemeConfig.uiStyle == UiStyle.MIUIX
+    val primaryColor = (if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary).toArgb()
+    val onSurfaceColor = (if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface).toArgb()
+    val scrimColor = (if (isMiuix) Color.Black else MaterialTheme.colorScheme.scrim).copy(alpha = 0.58f).toArgb()
 
     fun syncCropControls() {
         cropView?.cropImageView?.let { imageView ->
@@ -218,6 +241,14 @@ private fun BackgroundCropScreen(
     SideEffect {
         topAppBarState.heightOffset = topAppBarState.heightOffsetLimit
         topAppBarState.contentOffset = 0f
+    }
+
+    fun resetCrop() {
+        cropView = null
+        isLoading = true
+        loadFailed = false
+        rotationAngle = 0f
+        cropViewReloadToken++
     }
 
     fun cropCurrentImage() {
@@ -251,120 +282,7 @@ private fun BackgroundCropScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.background_crop_title)) },
-                navigationIcon = {
-                    CropTooltipIconButton(
-                        tooltip = stringResource(R.string.cancel),
-                        enabled = !isCropping,
-                        onClick = onCancel
-                    ) {
-                        Icon(
-                            Icons.TwoTone.Close,
-                            contentDescription = stringResource(R.string.cancel)
-                        )
-                    }
-                },
-                actions = {
-                    CropTooltipIconButton(
-                        tooltip = stringResource(R.string.background_crop_reset),
-                        onClick = {
-                            cropView = null
-                            isLoading = true
-                            loadFailed = false
-                            rotationAngle = 0f
-                            cropViewReloadToken++
-                        },
-                        enabled = !isLoading && !isCropping && !loadFailed
-                    ) {
-                        Icon(
-                            Icons.TwoTone.RestartAlt,
-                            contentDescription = stringResource(R.string.background_crop_reset)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                ),
-                windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
-                scrollBehavior = scrollBehavior
-            )
-        },
-        bottomBar = {
-            Surface(
-                modifier = Modifier.wrapContentHeight(),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = 3.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.background_crop_rotation_angle),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.width(84.dp)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                        ) {
-                            KeyPointSlider(
-                                value = rotationAngle.coerceIn(-180f, 180f),
-                                onValueChange = ::updateRotation,
-                                valueRange = -180f..180f,
-                                keyPoints = listOf(-90f, 0f, 90f),
-                                enabled = !isLoading && !isCropping && !loadFailed,
-                                onValueChangeFinished = ::finishRotationAdjustment,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        Text(
-                            text = "${rotationAngle.toInt()}\u00B0",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .width(48.dp)
-                                .padding(start = 8.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = ::cropCurrentImage,
-                            enabled = !isLoading && !isCropping && !loadFailed
-                        ) {
-                            Icon(
-                                imageVector = Icons.TwoTone.Check,
-                                contentDescription = null
-                            )
-                            Text(
-                                text = stringResource(R.string.background_crop_apply),
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surface
-    ) { paddingValues ->
+    val cropBody: @Composable (PaddingValues) -> Unit = { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -452,15 +370,203 @@ private fun BackgroundCropScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    LoadingIndicator()
-                    Text(
-                        text = stringResource(R.string.background_crop_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 16.dp)
-                    )
+                    if (isMiuix) {
+                        InfiniteProgressIndicator(color = MiuixTheme.colorScheme.primary)
+                        MiuixText(
+                            text = stringResource(R.string.background_crop_loading),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.padding(top = 16.dp)
+                        )
+                    } else {
+                        LoadingIndicator()
+                        Text(
+                            text = stringResource(R.string.background_crop_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 16.dp)
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    if (isMiuix) {
+        MiuixPageScaffold(
+            title = stringResource(R.string.background_crop_title),
+            smallTitle = true,
+            navigationIcon = {
+                MiuixBarAction(
+                    icon = Icons.TwoTone.Close,
+                    contentDescription = stringResource(R.string.cancel),
+                    enabled = !isCropping,
+                    modifier = Modifier.padding(start = 8.dp),
+                    onClick = onCancel,
+                )
+            },
+            actions = {
+                MiuixBarAction(
+                    icon = Icons.TwoTone.RestartAlt,
+                    contentDescription = stringResource(R.string.background_crop_reset),
+                    enabled = !isLoading && !isCropping && !loadFailed,
+                    onClick = { resetCrop() },
+                )
+            },
+            bottomBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MiuixTheme.colorScheme.surface)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MiuixText(
+                            text = stringResource(R.string.background_crop_rotation_angle),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.width(84.dp)
+                        )
+                        MiuixSlider(
+                            value = rotationAngle.coerceIn(-180f, 180f),
+                            onValueChange = {
+                                if (!isLoading && !isCropping && !loadFailed) updateRotation(it)
+                            },
+                            onValueChangeFinished = { finishRotationAdjustment() },
+                            valueRange = -180f..180f,
+                            modifier = Modifier.weight(1f),
+                        )
+                        MiuixText(
+                            text = "${rotationAngle.toInt()}\u00B0",
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier
+                                .width(48.dp)
+                                .padding(start = 8.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    MiuixTextButton(
+                        text = stringResource(R.string.background_crop_apply),
+                        onClick = { cropCurrentImage() },
+                        enabled = !isLoading && !isCropping && !loadFailed,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = MiuixButtonDefaults.textButtonColorsPrimary(),
+                    )
+                }
+            },
+        ) { paddingValues, _ -> cropBody(paddingValues) }
+    } else {
+        Scaffold(
+            topBar = {
+                LargeFlexibleTopAppBar(
+                    title = { Text(stringResource(R.string.background_crop_title)) },
+                    navigationIcon = {
+                        CropTooltipIconButton(
+                            tooltip = stringResource(R.string.cancel),
+                            enabled = !isCropping,
+                            onClick = onCancel
+                        ) {
+                            Icon(
+                                Icons.TwoTone.Close,
+                                contentDescription = stringResource(R.string.cancel)
+                            )
+                        }
+                    },
+                    actions = {
+                        CropTooltipIconButton(
+                            tooltip = stringResource(R.string.background_crop_reset),
+                            onClick = ::resetCrop,
+                            enabled = !isLoading && !isCropping && !loadFailed
+                        ) {
+                            Icon(
+                                Icons.TwoTone.RestartAlt,
+                                contentDescription = stringResource(R.string.background_crop_reset)
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    ),
+                    windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
+                    scrollBehavior = scrollBehavior
+                )
+            },
+            bottomBar = {
+                Surface(
+                    modifier = Modifier.wrapContentHeight(),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = 3.dp
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.background_crop_rotation_angle),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(84.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                KeyPointSlider(
+                                    value = rotationAngle.coerceIn(-180f, 180f),
+                                    onValueChange = ::updateRotation,
+                                    valueRange = -180f..180f,
+                                    keyPoints = listOf(-90f, 0f, 90f),
+                                    enabled = !isLoading && !isCropping && !loadFailed,
+                                    onValueChangeFinished = ::finishRotationAdjustment,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            Text(
+                                text = "${rotationAngle.toInt()}\u00B0",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .width(48.dp)
+                                    .padding(start = 8.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = ::cropCurrentImage,
+                                enabled = !isLoading && !isCropping && !loadFailed
+                            ) {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Check,
+                                    contentDescription = null
+                                )
+                                Text(
+                                    text = stringResource(R.string.background_crop_apply),
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) { paddingValues ->
+            cropBody(paddingValues)
         }
     }
 

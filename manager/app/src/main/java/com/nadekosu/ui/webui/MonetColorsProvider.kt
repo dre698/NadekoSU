@@ -1,5 +1,6 @@
 package com.nadekosu.ui.webui
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -22,8 +23,7 @@ object MonetColorsProvider {
     }
 
     @Composable
-    fun UpdateCss() {
-        val colorScheme = MaterialTheme.colorScheme
+    fun UpdateCss(colorScheme: ColorScheme = MaterialTheme.colorScheme) {
 
         LaunchedEffect(colorScheme) {
             // Generate CSS only when colorScheme changes

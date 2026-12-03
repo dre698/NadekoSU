@@ -21,13 +21,6 @@ A [`BakaSU`](https://github.com/Baka-SU/BakaSU) based fork with a reworked manag
 5. Built-in susfs management tool
 6. Multi manager support: with `CONFIG_KSU_MULTI_MANAGER_SUPPORT` enabled (on by default in the CI LKM builds), the kernel also accepts these managers besides NadekoSU: [Official KernelSU](https://github.com/tiann/KernelSU), [RKSU](https://github.com/rsuntk/KernelSU), [MKSU](https://github.com/5ec1cff/KernelSU), [SukiSU Nova](https://github.com/SukiSU-Ultra/SukiSU-Ultra), [BakaSU](https://github.com/Baka-SU/BakaSU), [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next), [KowSU](https://github.com/KOWX712/KernelSU), [FinaSU](https://github.com/LyraVoid/FinaSU) and [MamboSU](https://github.com/RapliVx/KernelSU)
 
-### What's new in NadekoSU
-
-- **Manager UI**: selectable Home layout (Circle UI / Dashboard UI), custom Home banner with crop, floating navigation bar, liquid glass bar on supported devices, and a redesigned Theme settings page
-- **Module repo**: choose the module source (KernelSU registry, community repositories, or a custom Magisk-format repo URL)
-- **Nadeko Hide**: hides selected boot properties early at boot, toggled in Settings or with `ksud boot-hide status|enable|disable`
-- **Build**: CI builds the manager, `ksud`, `ksuinit` and the LKMs (GKI 5.10 to 6.12), then publishes the APK as a GitHub release on `v*` tags
-
 ## Compatibility Status
 
 - NadekoSU officially supports Android GKI 2.0 devices (kernel 5.10+).

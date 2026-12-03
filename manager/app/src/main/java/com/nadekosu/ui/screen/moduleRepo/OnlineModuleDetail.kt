@@ -366,9 +366,7 @@ fun InfoTab(
             Spacer(Modifier.height(innerPadding.calculateTopPadding()))
         }
         item {
-            SegmentedColumn(
-                title = stringResource(R.string.author)
-            ) {
+            SegmentedColumn {
                 module.authorList.forEach { author ->
                     item {
                         SettingsBaseWidget(
@@ -391,9 +389,7 @@ fun InfoTab(
 
         if (module.sourceUrl.isNotEmpty() && module.sourceUrl != "null") {
             item {
-                SegmentedColumn(
-                    title = stringResource(R.string.source_code)
-                ) {
+                SegmentedColumn {
                     item {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Code,

@@ -34,7 +34,6 @@ import com.nadekosu.ui.util.launchApp
 import com.nadekosu.ui.util.restartApp
 import com.nadekosu.ui.viewmodel.SuperUserViewModel
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TabRow
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -123,7 +122,6 @@ internal fun MiuixAppProfileContent(
                     else -> MODE_CUSTOM
                 }
                 var mode by rememberSaveable { mutableIntStateOf(initialMode) }
-                SmallTitle(text = stringResource(R.string.profile))
                 MiuixProfileModeTabs(selected = mode, hasTemplate = true) {
                     if (it == MODE_DEFAULT || it == MODE_CUSTOM) {
                         onProfileChange(profile.copy(rootUseDefault = it == MODE_DEFAULT, rootTemplate = null))
@@ -150,7 +148,6 @@ internal fun MiuixAppProfileContent(
                 }
             } else {
                 val mode = if (profile.nonRootUseDefault) MODE_DEFAULT else MODE_CUSTOM
-                SmallTitle(text = stringResource(R.string.profile))
                 MiuixProfileModeTabs(selected = mode, hasTemplate = false) {
                     onProfileChange(profile.copy(nonRootUseDefault = it == MODE_DEFAULT))
                 }
@@ -163,7 +160,6 @@ internal fun MiuixAppProfileContent(
         }
 
         if (appGroup.apps.size > 1) {
-            item { SmallTitle(text = stringResource(R.string.affected_applications)) }
             item {
                 MiuixGroupCard {
                     appGroup.apps.forEach { affected ->

@@ -164,9 +164,7 @@ private fun MaterialAboutScreen() {
             }
 
             item {
-                SegmentedColumn(
-                    title = stringResource(R.string.about)
-                ) {
+                SegmentedColumn {
                     item {
                         SettingsJumpPageWidget(
                             icon = Icons.TwoTone.Code,

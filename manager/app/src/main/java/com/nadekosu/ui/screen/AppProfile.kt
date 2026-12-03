@@ -454,9 +454,7 @@ private fun AppProfileInner(
 
         if (appGroup.apps.size > 1) {
             item {
-                SegmentedColumn(
-                    title = stringResource(R.string.affected_applications)
-                ) {
+                SegmentedColumn {
                     appGroup.apps.forEach { app ->
                         item {
                             val context = LocalContext.current

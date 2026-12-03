@@ -673,7 +673,6 @@ fun MiuixInfoTab(
         contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding()),
     ) {
         item {
-            SmallTitle(text = stringResource(R.string.author))
             Card(
                 modifier = Modifier
                     .padding(horizontal = 12.dp)
@@ -709,7 +708,6 @@ fun MiuixInfoTab(
         }
         if (module.sourceUrl.isNotEmpty() && module.sourceUrl != "null") {
             item {
-                SmallTitle(text = stringResource(R.string.source_code))
                 Card(
                     modifier = Modifier
                         .padding(horizontal = 12.dp)

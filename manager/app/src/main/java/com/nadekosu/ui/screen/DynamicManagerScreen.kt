@@ -96,7 +96,6 @@ fun DynamicManagerScreen() {
     val clearSuccess = stringResource(R.string.dynamic_manager_disabled_success)
     val clearFailed = stringResource(R.string.dynamic_manager_clear_failed)
     val confirmText = stringResource(R.string.confirm)
-    val manageManagers = stringResource(R.string.manage_managers)
 
     suspend fun confirmPrivilegeGrant(): Boolean {
         val first = confirmDialog.awaitConfirm(
@@ -240,7 +239,6 @@ fun DynamicManagerScreen() {
                         }
                     } else {
                         lazySegmentColumn(
-                            title = manageManagers,
                             items = uiState.apps,
                             key = { _, app -> "${app.uid}-${app.packageName}" },
                             contentType = { _, _ -> "DynamicManagerAppItem" }
@@ -293,9 +291,7 @@ private fun DynamicManagerStatusSection(
         stringResource(R.string.dynamic_manager_disabled)
     }
 
-    SegmentedColumn(
-        title = stringResource(R.string.dynamic_manager_title),
-    ) {
+    SegmentedColumn {
         item {
             SettingsBaseWidget(
                 icon = Icons.TwoTone.Security,

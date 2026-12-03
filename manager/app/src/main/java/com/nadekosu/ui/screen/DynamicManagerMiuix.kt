@@ -29,7 +29,6 @@ import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.nadekosu.ui.component.miuix.miuixCardColors
@@ -92,7 +91,6 @@ internal fun MiuixDynamicManagerContent(
                 )
             }
         }
-        item { SmallTitle(text = stringResource(R.string.manage_managers)) }
         if (uiState.apps.isEmpty()) {
             item { MiuixLoadingBox(Modifier.heightIn(min = 160.dp)) }
         } else {

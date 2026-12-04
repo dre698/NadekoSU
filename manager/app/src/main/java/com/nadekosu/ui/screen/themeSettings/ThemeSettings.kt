@@ -990,7 +990,6 @@ private fun BottomBarSettings(
                             slot = row.slot,
                             fallback = row.fallback,
                             contentDescription = null,
-                            modifier = Modifier.padding(end = 16.dp),
                         )
                     },
                     title = stringResource(

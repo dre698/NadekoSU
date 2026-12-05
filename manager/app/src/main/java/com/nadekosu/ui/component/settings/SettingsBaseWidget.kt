@@ -68,7 +68,9 @@ import com.nadekosu.ui.component.settings.material3internal.rememberAnimatedShap
 import com.nadekosu.ui.theme.CardConfig
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.theme.renderBackgroundBlur
+import com.nadekosu.ui.component.liquid.liquidGlassCard
 import com.nadekosu.ui.component.liquid.liquidGlassRim
+import com.nadekosu.ui.util.LocalGlassBackdrop
 
 /**
  * A [CompositionLocal] that provides the dynamically calculated [Shape] for items
@@ -153,8 +155,13 @@ fun SettingsBaseWidget(
             alpha = CardConfig.cardAlpha
         )
 
+    // Full liquid glass: the card refracts the wallpaper itself instead of tinting a blurred copy.
+    val glassBackdrop = LocalGlassBackdrop.current.takeIf {
+        renderBackgroundBlur && ThemeConfig.isFullLiquidGlass
+    }
+
     val backgroundColor = run {
-        if (renderBackgroundBlur && ThemeConfig.isEnableBlurExp)
+        if (glassBackdrop != null || (renderBackgroundBlur && ThemeConfig.isEnableBlurExp))
             Color.Transparent
         else finalContainerColor
     }
@@ -244,10 +251,17 @@ fun SettingsBaseWidget(
     }
 
     var itemModifier = (if (fillMaxWidth) modifier.fillMaxWidth() else modifier)
-    if (renderBackgroundBlur && ThemeConfig.isEnableBlurExp)
+    if (glassBackdrop != null) {
+        itemModifier = itemModifier.liquidGlassCard(
+            backdrop = glassBackdrop,
+            shape = baseShape,
+            tint = finalContainerColor.copy(alpha = finalContainerColor.alpha.coerceAtMost(0.35f)),
+        )
+    } else if (renderBackgroundBlur && ThemeConfig.isEnableBlurExp) {
         itemModifier = itemModifier
             .clip(clipShape)
             .renderBackgroundBlur(finalContainerColor)
+    }
     itemModifier = itemModifier.liquidGlassRim(clipShape)
 
     val finalLeadingContent: (@Composable () -> Unit)? =

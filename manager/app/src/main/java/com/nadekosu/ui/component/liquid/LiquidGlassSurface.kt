@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.theme.isInDarkTheme
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
 
 /**
  * Glass finish for a translucent surface: a soft sheen over the top part and a thin specular rim
@@ -62,6 +65,31 @@ fun Modifier.liquidGlassRim(shape: Shape): Modifier {
         )
     }
 }
+
+/**
+ * A card that refracts [backdrop] (the wallpaper) the way the bottom bar refracts the page:
+ * a light blur, a saturation boost and a lens bend along the edges, then a thin tint on top.
+ *
+ * The shape has to be a rounded-corner shape for the lens to apply; any other shape just gets
+ * the blur and the tint.
+ */
+fun Modifier.liquidGlassCard(
+    backdrop: Backdrop,
+    shape: Shape,
+    tint: Color,
+): Modifier = this.drawBackdrop(
+    backdrop = backdrop,
+    shape = { shape },
+    effects = {
+        vibrancy()
+        blur(6.dp.toPx(), 6.dp.toPx())
+        lens(
+            refractionHeight = 10.dp.toPx(),
+            refractionAmount = 14.dp.toPx(),
+        )
+    },
+    onDrawSurface = { drawRect(tint) },
+)
 
 /** Bright hairline along the bottom edge of a full-width bar (top bars, rails). */
 @Composable

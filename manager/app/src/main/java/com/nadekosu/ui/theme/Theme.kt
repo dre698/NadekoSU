@@ -722,6 +722,8 @@ fun Modifier.renderBackgroundBlur(
         alpha = CardConfig.cardAlpha
     )
     val backgroundBlurAnchor = LocalBackgroundBlurAnchor.current
+    // The page wallpaper is dimmed with this colour; the blurred copy inside cards has to match.
+    val dimColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = ThemeConfig.backgroundDim)
 
     this
         .onGloballyPositioned { newCoordinates ->
@@ -742,6 +744,11 @@ fun Modifier.renderBackgroundBlur(
                 drawBitmapIntersection(
                     bitmap = currentBitmap,
                     boundsInBackground = currentBoundsInBackground,
+                )
+
+                drawRect(
+                    color = dimColor,
+                    blendMode = BlendMode.SrcOver,
                 )
 
                 drawRect(

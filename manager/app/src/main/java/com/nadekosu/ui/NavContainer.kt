@@ -85,6 +85,7 @@ import com.nadekosu.ui.theme.backgroundImagePainter
 import com.nadekosu.ui.util.LkmSelection
 import com.nadekosu.ui.util.LocalBackgroundBlurAnchor
 import com.nadekosu.ui.util.LocalBlurState
+import com.nadekosu.ui.util.LocalGlassBackdrop
 import com.nadekosu.ui.util.LocalPermissionRequestInterface
 import com.nadekosu.ui.util.LocalPortraitState
 import com.nadekosu.ui.util.LocalSnackbarHost
@@ -101,6 +102,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.nav.core.NavCornerClipMode
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
@@ -479,6 +481,8 @@ private fun ManagerNavEntry(
     var backgroundBlurAnchorCoordinates by remember {
         mutableStateOf<LayoutCoordinates?>(null)
     }
+    // Records the wallpaper alone, for glass cards to refract.
+    val glassBackdrop = rememberLayerBackdrop()
 
     LaunchedEffect(backgroundImagePainter) {
         if (backgroundImagePainter == null) {
@@ -502,6 +506,9 @@ private fun ManagerNavEntry(
         CompositionLocalProvider(
             LocalPortraitState provides isPortrait,
             LocalBlurState provides rememberMaterial3BlurBackdrop(useBlur),
+            LocalGlassBackdrop provides glassBackdrop.takeIf {
+                ThemeConfig.isFullLiquidGlass && backgroundImagePainter != null
+            },
             LocalSnackbarHost provides snackBarHostState,
             LocalBackgroundBlurAnchor provides backgroundBlurAnchorCoordinates,
         ) {
@@ -522,6 +529,10 @@ private fun ManagerNavEntry(
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(-1f)
+                        .then(
+                            if (ThemeConfig.isFullLiquidGlass) Modifier.layerBackdrop(glassBackdrop)
+                            else Modifier
+                        )
                         .onGloballyPositioned { newCoordinates ->
                             backgroundBlurAnchorCoordinates =
                                 newCoordinates.takeIf { coordinates ->

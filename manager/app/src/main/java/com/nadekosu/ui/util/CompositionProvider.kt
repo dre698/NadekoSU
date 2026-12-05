@@ -16,6 +16,12 @@ val LocalBlurState = compositionLocalOf<LayerBackdrop?> {
     error("CompositionLocal LocalBlurState not present")
 }
 
+/**
+ * Backdrop holding only the wallpaper (no cards, no text), so a card can refract it without
+ * sampling itself. Null unless full liquid glass is on and a custom wallpaper is set.
+ */
+val LocalGlassBackdrop = compositionLocalOf<LayerBackdrop?> { null }
+
 val LocalPagerState = compositionLocalOf<PagerState> { error("No pager state") }
 val LocalHandlePageChange = compositionLocalOf<(Int) -> Unit> { error("No handle page change") }
 val LocalSelectedPage = compositionLocalOf<Int> { error("No selected page") }

@@ -77,18 +77,32 @@ fun Modifier.liquidGlassCard(
     backdrop: Backdrop,
     shape: Shape,
     tint: Color,
+    pressProgress: () -> Float = { 0f },
+    pressScale: () -> Float = { 0f },
 ): Modifier = this.drawBackdrop(
     backdrop = backdrop,
     shape = { shape },
     effects = {
+        // Same idea as the bottom bar's pill: the lens deepens while the card is held down.
+        val progress = pressProgress()
         vibrancy()
         blur(6.dp.toPx(), 6.dp.toPx())
         lens(
-            refractionHeight = 10.dp.toPx(),
-            refractionAmount = 14.dp.toPx(),
+            refractionHeight = 10.dp.toPx() + 8.dp.toPx() * progress,
+            refractionAmount = 14.dp.toPx() + 10.dp.toPx() * progress,
         )
     },
-    onDrawSurface = { drawRect(tint) },
+    layerBlock = {
+        // Bouncy swell on press, like the bar's indicator. Only the glass swells, the text stays.
+        val width = size.width.coerceAtLeast(1f)
+        val s = 1f + 8.dp.toPx() / width * pressScale()
+        scaleX = s
+        scaleY = s
+    },
+    onDrawSurface = {
+        drawRect(tint)
+        drawRect(Color.Black.copy(alpha = 0.04f * pressProgress()))
+    },
 )
 
 /** Bright hairline along the bottom edge of a full-width bar (top bars, rails). */

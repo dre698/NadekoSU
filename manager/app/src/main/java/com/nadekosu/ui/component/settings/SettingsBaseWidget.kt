@@ -1,6 +1,8 @@
 package com.nadekosu.ui.component.settings
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -159,6 +161,18 @@ fun SettingsBaseWidget(
     val glassBackdrop = LocalGlassBackdrop.current.takeIf {
         renderBackgroundBlur && ThemeConfig.isFullLiquidGlass
     }
+    // Springs copied from the bottom bar's DampedDragAnimation so the press feels the same.
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val glassPressProgress = animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
+        animationSpec = spring(1f, 1000f, 0.001f),
+        label = "glassPressProgress",
+    )
+    val glassPressScale = animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
+        animationSpec = spring(0.6f, 250f, 0.001f),
+        label = "glassPressScale",
+    )
 
     val backgroundColor = run {
         if (glassBackdrop != null || (renderBackgroundBlur && ThemeConfig.isEnableBlurExp))
@@ -256,6 +270,8 @@ fun SettingsBaseWidget(
             backdrop = glassBackdrop,
             shape = baseShape,
             tint = finalContainerColor.copy(alpha = finalContainerColor.alpha.coerceAtMost(0.35f)),
+            pressProgress = { glassPressProgress.value },
+            pressScale = { glassPressScale.value },
         )
     } else if (renderBackgroundBlur && ThemeConfig.isEnableBlurExp) {
         itemModifier = itemModifier

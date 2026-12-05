@@ -1028,6 +1028,22 @@ private fun BottomBarSettings(
             )
         }
 
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.BlurOn,
+                title = stringResource(id = R.string.settings_liquid_glass_full),
+                description = stringResource(id = R.string.settings_liquid_glass_full_summary),
+                enabled = ThemeConfig.isEnableLiquidGlass,
+                checked = ThemeConfig.isEnableLiquidGlassFull,
+                onCheckedChange = { isChecked ->
+                    BackgroundManager.saveEnableLiquidGlassFull(context, isChecked)
+                    // Top bars only blur while the blur switch is on, so full glass turns it on too.
+                    if (isChecked && !ThemeConfig.isEnableBlur)
+                        BackgroundManager.saveEnableBlur(context, true)
+                }
+            )
+        }
+
         item {
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.Pin,

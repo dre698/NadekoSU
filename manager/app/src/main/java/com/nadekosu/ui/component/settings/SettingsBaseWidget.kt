@@ -68,6 +68,7 @@ import com.nadekosu.ui.component.settings.material3internal.rememberAnimatedShap
 import com.nadekosu.ui.theme.CardConfig
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.theme.renderBackgroundBlur
+import com.nadekosu.ui.component.liquid.liquidGlassRim
 
 /**
  * A [CompositionLocal] that provides the dynamically calculated [Shape] for items
@@ -247,6 +248,7 @@ fun SettingsBaseWidget(
         itemModifier = itemModifier
             .clip(clipShape)
             .renderBackgroundBlur(finalContainerColor)
+    itemModifier = itemModifier.liquidGlassRim(clipShape)
 
     val finalLeadingContent: (@Composable () -> Unit)? =
         if (leadingContent == null && icon == null && !iconPlaceholder)

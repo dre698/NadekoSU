@@ -839,6 +839,8 @@ Important Note:\n
     <string name="settings_top_bar_blur_summary">Blur the top bars and search bar</string>
     <string name="settings_bottom_bar_liquid_glass">Liquid glass</string>
     <string name="settings_bottom_bar_liquid_glass_summary">Use the liquid glass bottom bar (Android 12+)</string>
+    <string name="settings_liquid_glass_full">Full liquid glass</string>
+    <string name="settings_liquid_glass_full_summary">Apply glass to cards, top bars, dialogs and snackbars (needs Liquid glass and blur)</string>
     <string name="theme_category_theme">Theme</string>
     <string name="theme_import">Import theme</string>
     <string name="theme_import_summary">Apply colors, background and home layout from a theme package</string>

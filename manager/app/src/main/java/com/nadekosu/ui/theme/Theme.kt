@@ -98,6 +98,7 @@ import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
+import com.nadekosu.ui.component.liquid.liquidGlassBottomEdge
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -126,6 +127,12 @@ object ThemeConfig {
     var isEnableBlur by mutableStateOf(false)
     var isEnableBlurExp by mutableStateOf(false)
     var isEnableLiquidGlass by mutableStateOf(false)
+    var isEnableLiquidGlassFull by mutableStateOf(false)
+
+    /** Liquid glass on every surface (cards, top bars, dialogs, snackbars), not just the bottom bar. */
+    val isFullLiquidGlass: Boolean
+        get() = isEnableLiquidGlass && isEnableLiquidGlassFull &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     var uiStyle by mutableStateOf(UiStyle.DEFAULT)
     var miuixMonet by mutableStateOf(false)
     var isUseBackgroundSeedColor by mutableStateOf(false)
@@ -312,6 +319,11 @@ object BackgroundManager {
         context.appPreferences.putBoolean("enable_liquid_glass", enable)
     }
 
+    fun saveEnableLiquidGlassFull(context: Context, enable: Boolean) {
+        ThemeConfig.isEnableLiquidGlassFull = enable
+        context.appPreferences.putBoolean("enable_liquid_glass_full", enable)
+    }
+
     fun saveEnableBlurExp(context: Context, enable: Boolean) {
         ThemeConfig.isEnableBlurExp = enable
         context.appPreferences.putBoolean("enable_blur_exp", enable)
@@ -384,6 +396,7 @@ object BackgroundManager {
             "enable_liquid_glass",
             prefs.getBoolean("enable_blur", false)
         )
+        ThemeConfig.isEnableLiquidGlassFull = prefs.getBoolean("enable_liquid_glass_full", false)
         ThemeConfig.isUseBackgroundSeedColor = prefs.getBoolean("use_background_seed_color", false)
         ThemeConfig.isUseHomeCardSeedColor = prefs.getBoolean("use_home_card_seed_color", false)
         ThemeConfig.isHighContrastMode = prefs.getBoolean("high_contrast_mode", false)
@@ -673,22 +686,25 @@ fun Modifier.blurEffect(): Modifier {
     // The backdrop also exists when only the bottom bar glass is on; top bars follow the blur switch.
     if (!ThemeConfig.isEnableBlur) return this
 
+    // Full liquid glass: lighter tint so more of the content shows through, plus a bright bottom edge.
+    val fullGlass = ThemeConfig.isFullLiquidGlass
+
     return LocalBlurState.current?.let { backdrop ->
         val blendColor =
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f)
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (fullGlass) 0.45f else 0.8f)
 
         this.then(
             Modifier.textureBlur(
                 backdrop = backdrop,
                 shape = RectangleShape,
-                blurRadius = 25f,
+                blurRadius = if (fullGlass) 40f else 25f,
                 colors = BlurColors(
                     blendColors = listOf(
                         BlendColorEntry(color = blendColor)
                     )
                 )
             )
-        )
+        ).liquidGlassBottomEdge()
     } ?: this
 }
 

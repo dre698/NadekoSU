@@ -16,15 +16,16 @@ import com.nadekosu.data.appPreferences
 
 @Stable
 object CardConfig {
+    private const val FULL_GLASS_CARD_ALPHA = 0.5f
+
     // 卡片透明度
     private var _cardAlpha by mutableFloatStateOf(1f)
 
     var cardAlpha: Float
         get() = run {
-            if (isCustomBackgroundEnabled)
-                _cardAlpha
-            else
-                1f
+            val base = if (isCustomBackgroundEnabled) _cardAlpha else 1f
+            // Full liquid glass needs translucent cards, whatever the card alpha slider says.
+            if (ThemeConfig.isFullLiquidGlass) base.coerceAtMost(FULL_GLASS_CARD_ALPHA) else base
         }
         set(value) {
             _cardAlpha = value.coerceIn(0f, 1f)

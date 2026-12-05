@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import com.nadekosu.ui.component.liquid.GlassDialogWindowEffect
+import com.nadekosu.ui.component.liquid.liquidGlassRim
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
@@ -451,11 +454,21 @@ private fun LoadingDialog() {
 
 @Composable
 private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, dismiss: () -> Unit) {
+    val glass = ThemeConfig.isFullLiquidGlass
+    val dialogShape = RoundedCornerShape(28.dp)
     AlertDialog(
         onDismissRequest = {
             dismiss()
         },
+        modifier = Modifier.liquidGlassRim(dialogShape),
+        shape = dialogShape,
+        containerColor = if (glass) {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f)
+        } else {
+            AlertDialogDefaults.containerColor
+        },
         title = {
+            GlassDialogWindowEffect()
             Text(text = visuals.title)
         },
         text = {

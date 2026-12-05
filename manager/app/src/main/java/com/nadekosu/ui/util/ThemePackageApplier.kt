@@ -30,6 +30,7 @@ object ThemePackageApplier {
         enableBlur = ThemeConfig.isEnableBlur,
         enableBlurExp = ThemeConfig.isEnableBlurExp,
         enableLiquidGlass = ThemeConfig.isEnableLiquidGlass,
+        enableLiquidGlassFull = ThemeConfig.isEnableLiquidGlassFull,
         useBackgroundSeedColor = ThemeConfig.isUseBackgroundSeedColor,
         useHomeCardSeedColor = ThemeConfig.isUseHomeCardSeedColor,
         highContrast = ThemeConfig.isHighContrastMode,
@@ -71,6 +72,7 @@ object ThemePackageApplier {
         settingsViewModel.handleBackgroundDimChange(context, data.backgroundDim)
         BackgroundManager.saveEnableBlur(context, data.enableBlur)
         BackgroundManager.saveEnableLiquidGlass(context, data.enableLiquidGlass)
+        BackgroundManager.saveEnableLiquidGlassFull(context, data.enableLiquidGlassFull)
         BackgroundManager.saveEnableBlurExp(context, data.enableBlurExp)
         BackgroundManager.saveUseBackgroundSeedColor(context, data.useBackgroundSeedColor)
         BackgroundManager.saveUseHomeCardSeedColor(context, data.useHomeCardSeedColor)

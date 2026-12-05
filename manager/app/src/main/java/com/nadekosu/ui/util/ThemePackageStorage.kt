@@ -35,6 +35,7 @@ data class ThemePackage(
     val enableBlur: Boolean = false,
     val enableBlurExp: Boolean = false,
     val enableLiquidGlass: Boolean = false,
+    val enableLiquidGlassFull: Boolean = false,
     val useBackgroundSeedColor: Boolean = false,
     val useHomeCardSeedColor: Boolean = false,
     val highContrast: Boolean = false,
@@ -157,6 +158,7 @@ object ThemePackageStorage {
         .put("enableBlur", data.enableBlur)
         .put("enableBlurExp", data.enableBlurExp)
         .put("enableLiquidGlass", data.enableLiquidGlass)
+        .put("enableLiquidGlassFull", data.enableLiquidGlassFull)
         .put("useBackgroundSeedColor", data.useBackgroundSeedColor)
         .put("useHomeCardSeedColor", data.useHomeCardSeedColor)
         .put("highContrast", data.highContrast)
@@ -187,6 +189,7 @@ object ThemePackageStorage {
             enableBlur = json.optBoolean("enableBlur", defaults.enableBlur),
             enableBlurExp = json.optBoolean("enableBlurExp", defaults.enableBlurExp),
             enableLiquidGlass = json.optBoolean("enableLiquidGlass", defaults.enableLiquidGlass),
+            enableLiquidGlassFull = json.optBoolean("enableLiquidGlassFull", defaults.enableLiquidGlassFull),
             useBackgroundSeedColor = json.optBoolean("useBackgroundSeedColor", defaults.useBackgroundSeedColor),
             useHomeCardSeedColor = json.optBoolean("useHomeCardSeedColor", defaults.useHomeCardSeedColor),
             highContrast = json.optBoolean("highContrast", defaults.highContrast),

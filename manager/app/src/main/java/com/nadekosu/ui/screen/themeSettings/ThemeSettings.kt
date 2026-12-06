@@ -979,6 +979,32 @@ private fun BottomBarSettings(
     val context = LocalContext.current
     val iconActions = rememberBottomBarIconActions()
     SegmentedColumn {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.BlurOn,
+                title = stringResource(id = R.string.settings_bottom_bar_liquid_glass),
+                description = stringResource(id = R.string.settings_bottom_bar_liquid_glass_summary),
+                checked = ThemeConfig.isEnableLiquidGlass,
+                onCheckedChange = { isChecked ->
+                    BackgroundManager.saveEnableLiquidGlass(context, isChecked)
+                    if (!isChecked && !ThemeConfig.isEnableBlur)
+                        BackgroundManager.saveEnableBlurExp(context, false)
+                }
+            )
+        }
+
+        item {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.Pin,
+                title = stringResource(R.string.navigation_bar_badge),
+                description = stringResource(R.string.navigation_bar_badge_summary),
+                checked = homeUiState.showNavigationBarBadge,
+                onCheckedChange = { homeViewModel.handleNavigationBarBadgeChange(context, it) }
+            )
+        }
+    }
+
+    SegmentedColumn {
         bottomBarIconRows.forEach { row ->
             item {
                 val custom = BottomBarIconStorage.paths[row.slot.key] != null
@@ -1010,32 +1036,6 @@ private fun BottomBarSettings(
                     }
                 )
             }
-        }
-    }
-
-    SegmentedColumn {
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SettingsSwitchWidget(
-                icon = Icons.TwoTone.BlurOn,
-                title = stringResource(id = R.string.settings_bottom_bar_liquid_glass),
-                description = stringResource(id = R.string.settings_bottom_bar_liquid_glass_summary),
-                checked = ThemeConfig.isEnableLiquidGlass,
-                onCheckedChange = { isChecked ->
-                    BackgroundManager.saveEnableLiquidGlass(context, isChecked)
-                    if (!isChecked && !ThemeConfig.isEnableBlur)
-                        BackgroundManager.saveEnableBlurExp(context, false)
-                }
-            )
-        }
-
-        item {
-            SettingsSwitchWidget(
-                icon = Icons.TwoTone.Pin,
-                title = stringResource(R.string.navigation_bar_badge),
-                description = stringResource(R.string.navigation_bar_badge_summary),
-                checked = homeUiState.showNavigationBarBadge,
-                onCheckedChange = { homeViewModel.handleNavigationBarBadgeChange(context, it) }
-            )
         }
     }
 }

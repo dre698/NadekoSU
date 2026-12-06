@@ -354,9 +354,14 @@ private fun MaterialThemeSettingsScreen() {
         .getOrNull(settingsState.themeMode).orEmpty() +
             " · " + settingsState.dynamicPaletteStyle.displayName()
 
+    remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
     val previewState = ThemePreviewState(
         dashboardLayout = homeUiState.homeLayoutStyle == HomeLayoutStyle.DASHBOARD,
         hasBanner = homeUiState.homeBannerFile != null,
+        bannerFile = remember(homeUiState.homeBannerFile) {
+            com.nadekosu.ui.util.HomeBannerStorage.fileOf(context, homeUiState.homeBannerFile)
+        },
+        dynamicFile = HomeDynamicBackgroundStorage.file,
         simpleMode = homeUiState.isSimpleMode,
         showHomeCardIcons = homeUiState.showHomeCardIcons,
         hideLinkCard = homeUiState.isHideLinkCard,

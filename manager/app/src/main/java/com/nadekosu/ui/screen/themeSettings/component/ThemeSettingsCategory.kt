@@ -1,5 +1,12 @@
 package com.nadekosu.ui.screen.themeSettings.component
 
+import android.media.MediaMetadataRetriever
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.layout
@@ -95,6 +102,7 @@ data class ThemePreviewState(
     val dashboardLayout: Boolean = false,
     val hasBanner: Boolean = false,
     val bannerFile: java.io.File? = null,
+    val dynamicFile: java.io.File? = null,
     val simpleMode: Boolean = false,
     val showHomeCardIcons: Boolean = false,
     val hideLinkCard: Boolean = false,
@@ -434,13 +442,15 @@ private fun MiuixDashboardHome(state: ThemePreviewState, cardAlpha: Float) {
     val colors = previewColors()
     val status = miuixPreviewStatusColors(colors)
     val banner = state.bannerFile
+    val dynamic = state.dynamicFile
+    val hasImage = banner != null || dynamic != null
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(34.dp)
             .clip(RoundedCornerShape(8.dp))
             .then(
-                if (banner == null) Modifier.background(status.card.copy(alpha = cardAlpha))
+                if (!hasImage) Modifier.background(status.card.copy(alpha = cardAlpha))
                 else Modifier
             )
     ) {
@@ -451,6 +461,12 @@ private fun MiuixDashboardHome(state: ThemePreviewState, cardAlpha: Float) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
             )
+        }
+        if (dynamic != null) {
+            PreviewDynamicFrame(dynamic, Modifier.matchParentSize())
+        }
+        if (hasImage) {
+            Box(modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f)))
         }
         // Ring with a check, partly cut off by the card edge like the real hero
         Box(
@@ -474,8 +490,8 @@ private fun MiuixDashboardHome(state: ThemePreviewState, cardAlpha: Float) {
                 modifier = Modifier.align(Alignment.BottomStart),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Bar(25.dp, 5.5.dp, if (banner != null) Color.White else status.title)
-                Bar(24.dp, 2.5.dp, if (banner != null) Color.White.copy(alpha = 0.85f) else status.subtitle)
+                Bar(25.dp, 5.5.dp, if (hasImage) Color.White else status.title)
+                Bar(24.dp, 2.5.dp, if (hasImage) Color.White.copy(alpha = 0.85f) else status.subtitle)
             }
         }
     }
@@ -533,17 +549,33 @@ private fun MiuixCircleHome(state: ThemePreviewState, cardAlpha: Float) {
 @Composable
 private fun DashboardHome(state: ThemePreviewState, cardAlpha: Float) {
     val colors = previewColors()
-    val heroText = if (state.hasBanner) colors.onPrimary else colors.onPrimaryContainer
+    val dynamic = state.dynamicFile
+    val hasImage = state.hasBanner || dynamic != null
+    val heroText = if (hasImage) Color.White else colors.onPrimaryContainer
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(7.dp))
             .background(
-                if (state.hasBanner) Brush.linearGradient(listOf(colors.primary, colors.tertiary))
+                if (hasImage) Brush.linearGradient(listOf(colors.primary, colors.tertiary))
                 else Brush.linearGradient(listOf(colors.primaryContainer, colors.primaryContainer))
             )
     ) {
+        if (state.bannerFile != null) {
+            AsyncImage(
+                model = state.bannerFile,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        if (dynamic != null) {
+            PreviewDynamicFrame(dynamic, Modifier.matchParentSize())
+        }
+        if (hasImage) {
+            Box(modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f)))
+        }
         Row(
             modifier = Modifier.padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -816,6 +848,44 @@ private fun PreviewMiuixFlatBottomBar(
                 }
             }
         }
+    }
+}
+
+/**
+ * Still frame of the home card's dynamic background (MP4 first frame, or first frame of an
+ * animated WebP / GIF). Kept static so the preview stays light; the real card plays it.
+ */
+@Composable
+private fun PreviewDynamicFrame(file: java.io.File, modifier: Modifier = Modifier) {
+    if (file.extension.equals("mp4", ignoreCase = true)) {
+        val frame = produceState<ImageBitmap?>(null, file) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    val retriever = MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(file.absolutePath)
+                        retriever.getFrameAtTime(0)?.asImageBitmap()
+                    } finally {
+                        retriever.release()
+                    }
+                }.getOrNull()
+            }
+        }.value
+        if (frame != null) {
+            Image(
+                bitmap = frame,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = modifier,
+            )
+        }
+    } else {
+        AsyncImage(
+            model = file,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+        )
     }
 }
 

@@ -166,15 +166,12 @@ internal fun MiuixSuperUserPage(bottomPadding: Dp) {
                 )
             }
         },
-    ) {
-        item(key = "search") {
+        pinnedHeader = {
             MiuixSearchField(
                 query = uiState.search,
                 onQueryChange = viewModel::updateSearch,
                 label = stringResource(R.string.search_apps),
             )
-        }
-        item(key = "categories") {
             val tabs = AppCategory.entries.map {
                 "${stringResource(it.displayNameRes)} (${appCounts[it] ?: 0})"
             }
@@ -186,8 +183,8 @@ internal fun MiuixSuperUserPage(bottomPadding: Dp) {
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
             )
-        }
-
+        },
+    ) {
         val apps = uiState.appGroupList
         when {
             apps.isEmpty() && uiState.search.isEmpty() &&

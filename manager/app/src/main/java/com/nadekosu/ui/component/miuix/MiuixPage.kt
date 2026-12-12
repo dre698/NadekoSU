@@ -133,6 +133,7 @@ fun MiuixListPage(
     isRefreshing: Boolean? = null,
     onRefresh: () -> Unit = {},
     overlay: @Composable () -> Unit = {},
+    pinnedHeader: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     MiuixPageScaffold(
@@ -148,8 +149,10 @@ fun MiuixListPage(
         floatingActionButton = floatingActionButton,
         overlay = overlay,
     ) { innerPadding, scrollBehavior ->
+        // With a pinned header the top bar inset moves above the header, outside the list
+        val topInset = if (pinnedHeader == null) innerPadding.calculateTopPadding() else 0.dp
         val padding = PaddingValues(
-            top = innerPadding.calculateTopPadding() + 12.dp,
+            top = if (pinnedHeader == null) topInset + 12.dp else 0.dp,
             bottom = innerPadding.calculateBottomPadding() + bottomPadding + 12.dp,
         )
         val list = @Composable {
@@ -163,16 +166,26 @@ fun MiuixListPage(
                 content = content,
             )
         }
-        if (isRefreshing != null) {
-            PullToRefresh(
-                isRefreshing = isRefreshing,
-                onRefresh = onRefresh,
-                pullToRefreshState = rememberPullToRefreshState(),
-                contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
-                topAppBarScrollBehavior = scrollBehavior,
-            ) { list() }
+        val body = @Composable {
+            if (isRefreshing != null) {
+                PullToRefresh(
+                    isRefreshing = isRefreshing,
+                    onRefresh = onRefresh,
+                    pullToRefreshState = rememberPullToRefreshState(),
+                    contentPadding = PaddingValues(top = topInset),
+                    topAppBarScrollBehavior = scrollBehavior,
+                ) { list() }
+            } else {
+                list()
+            }
+        }
+        if (pinnedHeader != null) {
+            Column(Modifier.padding(top = innerPadding.calculateTopPadding() + 12.dp)) {
+                pinnedHeader()
+                body()
+            }
         } else {
-            list()
+            body()
         }
     }
 }

@@ -124,7 +124,7 @@ internal fun MiuixModuleScaffold(
         },
         actions = {
             IconButton(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier,
                 onClick = { showMenu = true },
                 holdDownState = showMenu,
             ) {

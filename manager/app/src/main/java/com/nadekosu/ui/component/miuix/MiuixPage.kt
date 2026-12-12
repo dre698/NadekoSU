@@ -114,7 +114,7 @@ fun MiuixBarAction(
     icon: ImageVector,
     contentDescription: String?,
     enabled: Boolean = true,
-    modifier: Modifier = Modifier.padding(end = 8.dp),
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     IconButton(

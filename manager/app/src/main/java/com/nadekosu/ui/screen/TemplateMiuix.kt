@@ -77,7 +77,7 @@ internal fun MiuixTemplateList(
                         DropdownItem(text = exportLabel, onClick = onExport),
                     )
                 ),
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ImportExport,

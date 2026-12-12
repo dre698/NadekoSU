@@ -84,7 +84,7 @@ internal fun MiuixSulogScreenContent(
                         )
                     }
                 ),
-                modifier = Modifier.padding(end = 8.dp),
+                modifier = Modifier,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FilterList,

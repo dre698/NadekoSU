@@ -157,7 +157,7 @@ internal fun MiuixSuperUserPage(bottomPadding: Dp) {
                         ),
                     )
                 ),
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.MoreVert,

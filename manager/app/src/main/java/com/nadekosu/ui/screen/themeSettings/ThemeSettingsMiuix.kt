@@ -1,5 +1,12 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import androidx.compose.foundation.layout.Box
+import com.nadekosu.ui.component.TopBarScope
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
+import com.nadekosu.ui.theme.blurEffect
+import com.nadekosu.ui.theme.blurSource
+import com.nadekosu.ui.util.LocalBlurState
 import androidx.compose.material.icons.rounded.UnfoldLess
 import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.icons.rounded.Opacity
@@ -219,22 +226,30 @@ private fun MiuixThemeSettingsContent() {
     )
 
     val surface = MiuixTheme.colorScheme.surface
+    val autoHide = rememberTopBarAutoHide()
+    val blur = ThemeConfig.isEnableBlur && LocalBlurState.current != null &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            TopAppBar(
-                color = if (hasBackground) Color.Transparent else surface,
-                title = stringResource(R.string.theme_settings),
-                navigationIcon = {
-                    IconButton(onClick = { navigator.pop() }) {
-                        Icon(
-                            imageVector = MiuixIcons.Back,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onBackground,
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+            TopBarScope(autoHide) {
+                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
+                    TopAppBar(
+                        color = if (blur || hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha),
+                        title = stringResource(R.string.theme_settings),
+                        navigationIcon = {
+                            IconButton(onClick = { navigator.pop() }) {
+                                Icon(
+                                    imageVector = MiuixIcons.Back,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.onBackground,
+                                )
+                            }
+                        },
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
+            }
         },
         popupHost = { MiuixPopupHost() },
         containerColor = if (hasBackground) Color.Transparent else surface,
@@ -246,6 +261,8 @@ private fun MiuixThemeSettingsContent() {
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .blurSource()
+                .background(if (hasBackground) Color.Transparent else surface)
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

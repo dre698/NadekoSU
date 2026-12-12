@@ -838,7 +838,7 @@ Important Note:\n
     <string name="settings_top_bar_blur">Top bar blur</string>
     <string name="settings_top_bar_blur_summary">Blur the top bars and search bar</string>
     <string name="settings_bottom_bar_liquid_glass">Liquid glass</string>
-    <string name="settings_bottom_bar_liquid_glass_summary">Use the liquid glass bottom bar (Android 12+)</string>
+    <string name="settings_bottom_bar_liquid_glass_summary">Use the liquid glass bottom bar (Android 13+)</string>
     <string name="theme_category_theme">Theme</string>
     <string name="theme_import">Import theme</string>
     <string name="theme_import_summary">Apply colors, background and home layout from a theme package</string>
@@ -919,5 +919,5 @@ Important Note:\n
     <string name="top_bar_opacity">Top bar opacity</string>
     <string name="top_bar_home_title">Home title</string>
     <string name="top_bar_liquid_glass">Top bar liquid glass</string>
-    <string name="top_bar_liquid_glass_summary">Refraction like the bottom bar (Android 13+)</string>
+    <string name="top_bar_liquid_glass_summary">Use the liquid glass top bar (Android 13+)</string>
 </resources>

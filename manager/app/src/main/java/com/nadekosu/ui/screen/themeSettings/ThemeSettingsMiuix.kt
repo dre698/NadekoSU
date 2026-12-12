@@ -812,6 +812,15 @@ private fun MiuixTopBarCategory() {
                 },
             )
         }
+        if (ThemeConfig.isEnableBlur) {
+            SwitchPreference(
+                title = stringResource(R.string.top_bar_liquid_glass),
+                summary = stringResource(R.string.top_bar_liquid_glass_summary),
+                startAction = { PrefIcon(Icons.Rounded.BlurOn) },
+                checked = ThemeConfig.topBarLiquidGlass,
+                onCheckedChange = { BackgroundManager.saveTopBarLiquidGlass(context, it) },
+            )
+        }
         SwitchPreference(
             title = stringResource(R.string.top_bar_compact),
             startAction = { PrefIcon(Icons.Rounded.UnfoldLess) },

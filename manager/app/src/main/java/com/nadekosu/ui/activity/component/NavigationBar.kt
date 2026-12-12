@@ -317,7 +317,7 @@ fun NavigationBar(
                 .windowInsetsPadding(
                     WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)
                 )
-                .blurEffect(),
+                .blurEffect(allowGlass = false),
             colors = WideNavigationRailColors(
                 containerColor =
                     if (ThemeConfig.isEnableBlur)

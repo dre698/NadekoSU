@@ -918,4 +918,6 @@ Important Note:\n
     <string name="top_bar_auto_hide">Auto-hide on scroll</string>
     <string name="top_bar_opacity">Top bar opacity</string>
     <string name="top_bar_home_title">Home title</string>
+    <string name="top_bar_liquid_glass">Top bar liquid glass</string>
+    <string name="top_bar_liquid_glass_summary">Refraction like the bottom bar (Android 13+)</string>
 </resources>

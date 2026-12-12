@@ -1002,6 +1002,15 @@ private fun TopBarSettings() {
                 }
             )
         }
+        item(visible = ThemeConfig.isEnableBlur) {
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.BlurOn,
+                title = stringResource(R.string.top_bar_liquid_glass),
+                description = stringResource(R.string.top_bar_liquid_glass_summary),
+                checked = ThemeConfig.topBarLiquidGlass,
+                onCheckedChange = { BackgroundManager.saveTopBarLiquidGlass(context, it) }
+            )
+        }
         item { _ ->
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.UnfoldLess,

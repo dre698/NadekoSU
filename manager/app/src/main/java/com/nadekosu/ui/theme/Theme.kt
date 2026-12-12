@@ -1,5 +1,14 @@
 package com.nadekosu.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
+import com.nadekosu.ui.component.iosIndicatorSpecular
+import com.nadekosu.ui.component.rememberGravityRotatedHighlight
+import com.nadekosu.ui.component.liquid.lens
+import com.nadekosu.ui.component.liquid.vibrancy
 import com.nadekosu.data.UiStyle
 import android.R
 import android.content.Context
@@ -125,6 +134,7 @@ object ThemeConfig {
     var isHighContrastMode by mutableStateOf(false)
     var isEnableBlur by mutableStateOf(false)
     var topBarCompact by mutableStateOf(false)
+    var topBarLiquidGlass by mutableStateOf(false)
     var topBarAutoHide by mutableStateOf(false)
     var topBarAlpha by mutableFloatStateOf(1f)
     var homeTitle by mutableStateOf("")
@@ -295,6 +305,11 @@ object BackgroundManager {
         context.appPreferences.putFloat("background_dim", dim)
     }
 
+    fun saveTopBarLiquidGlass(context: Context, enable: Boolean) {
+        ThemeConfig.topBarLiquidGlass = enable
+        context.appPreferences.putBoolean("top_bar_liquid_glass", enable)
+    }
+
     fun saveTopBarCompact(context: Context, enable: Boolean) {
         ThemeConfig.topBarCompact = enable
         context.appPreferences.putBoolean("top_bar_compact", enable)
@@ -401,6 +416,7 @@ object BackgroundManager {
         ThemeConfig.backgroundDim = prefs.getFloat("background_dim", 0f).coerceIn(0f, 1f)
         ThemeConfig.isEnableBlur = prefs.getBoolean("enable_blur", false)
         ThemeConfig.topBarCompact = prefs.getBoolean("top_bar_compact", false)
+        ThemeConfig.topBarLiquidGlass = prefs.getBoolean("top_bar_liquid_glass", false)
         ThemeConfig.topBarAutoHide = prefs.getBoolean("top_bar_auto_hide", false)
         ThemeConfig.topBarAlpha = prefs.getFloat("top_bar_alpha", 1f)
         ThemeConfig.homeTitle = prefs.getString("home_title", "") ?: ""
@@ -696,10 +712,14 @@ fun Modifier.blurSource(): Modifier {
  * @return modified modifier
  */
 @Composable
-fun Modifier.blurEffect(tint: Color? = null): Modifier {
+fun Modifier.blurEffect(tint: Color? = null, allowGlass: Boolean = true): Modifier {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
     // The backdrop also exists when only the bottom bar glass is on; top bars follow the blur switch.
     if (!ThemeConfig.isEnableBlur) return this
+
+    if (allowGlass && ThemeConfig.topBarLiquidGlass) {
+        return LocalBlurState.current?.let { backdrop -> topBarGlass(backdrop, tint) } ?: this
+    }
 
     return LocalBlurState.current?.let { backdrop ->
         val blendColor =
@@ -721,6 +741,33 @@ fun Modifier.blurEffect(tint: Color? = null): Modifier {
     } ?: this
 }
 
+
+/** Same refraction as the floating bottom bar, shaped for a bar that hangs from the top. */
+@Composable
+private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?): Modifier {
+    val shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+    val surface = (tint ?: MaterialTheme.colorScheme.surfaceContainer)
+        .copy(alpha = 0.4f * ThemeConfig.topBarAlpha)
+    val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
+
+    return this.then(
+        Modifier.drawBackdrop(
+            backdrop = backdrop,
+            shape = { shape },
+            effects = {
+                padding = maxOf(padding, 40.dp.toPx())
+                vibrancy()
+                blur(4.dp.toPx(), 4.dp.toPx())
+                lens(
+                    refractionHeight = 24.dp.toPx(),
+                    refractionAmount = 24.dp.toPx(),
+                )
+            },
+            highlight = { highlight.value.copy(alpha = 0.75f) },
+            onDrawSurface = { drawRect(surface) },
+        )
+    )
+}
 
 fun Modifier.renderBackgroundBlur(
     tintColor: Color? = null

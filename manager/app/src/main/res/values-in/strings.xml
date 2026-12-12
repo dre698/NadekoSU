@@ -790,4 +790,6 @@ Diaktifkan: Aktifkan pemalsuan sus tcontext dari \'su\' dengan \'u:r:priv_app:s0
     <string name="top_bar_auto_hide">Sembunyikan saat scroll</string>
     <string name="top_bar_opacity">Opasitas top bar</string>
     <string name="top_bar_home_title">Judul halaman Home</string>
+    <string name="top_bar_liquid_glass">Liquid glass top bar</string>
+    <string name="top_bar_liquid_glass_summary">Refraksi seperti bottom bar (Android 13+)</string>
 </resources>

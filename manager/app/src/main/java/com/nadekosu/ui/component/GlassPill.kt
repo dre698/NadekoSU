@@ -24,7 +24,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nadekosu.ui.component.liquid.lens
 import com.nadekosu.ui.component.liquid.vibrancy
 import com.nadekosu.ui.theme.ThemeConfig
@@ -103,7 +102,7 @@ fun MiuixPillTitle(title: String, bar: @Composable (String) -> Unit) {
             ) {
                 Text(
                     text = title,
-                    fontSize = 18.sp,
+                    fontSize = MiuixTheme.textStyles.title3.fontSize,
                     fontWeight = FontWeight.Medium,
                     color = MiuixTheme.colorScheme.onBackground,
                     maxLines = 1,

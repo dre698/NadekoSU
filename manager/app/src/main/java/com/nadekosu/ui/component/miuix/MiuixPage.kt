@@ -1,6 +1,9 @@
 package com.nadekosu.ui.component.miuix
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.SnackbarData
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -243,6 +246,7 @@ fun MiuixPageScaffold(
                 SwipeableSnackbarHost(
                     modifier = Modifier.padding(bottom = snackbarBottomPadding),
                     hostState = LocalSnackbarHost.current,
+                    snackbar = { MiuixSnackbar(it) },
                 )
             },
             popupHost = { MiuixPopupHost() },
@@ -253,6 +257,41 @@ fun MiuixPageScaffold(
         ) { innerPadding ->
             content(innerPadding, scrollBehavior)
             overlay()
+        }
+    }
+}
+
+/** Miuix-styled snackbar, used in place of the Material one on Miuix pages. */
+@Composable
+fun MiuixSnackbar(data: SnackbarData) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = data.visuals.message,
+            color = MiuixTheme.colorScheme.onSurface,
+            fontSize = 14.sp,
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp),
+        )
+        data.visuals.actionLabel?.let { label ->
+            Text(
+                text = label,
+                color = MiuixTheme.colorScheme.primary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { data.performAction() }
+                    .padding(8.dp),
+            )
         }
     }
 }

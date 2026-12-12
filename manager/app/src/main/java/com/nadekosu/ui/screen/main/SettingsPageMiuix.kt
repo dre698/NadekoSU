@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.miuix.MiuixSnackbar
 import com.nadekosu.data.UiStyle
 import com.nadekosu.ui.theme.BackgroundManager
 import com.nadekosu.ui.screen.themeSettings.util.restartActivity
@@ -201,7 +202,8 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
         snackbarHost = {
             SwipeableSnackbarHost(
                 modifier = Modifier.padding(bottom = bottomPadding),
-                hostState = snackBarHost
+                hostState = snackBarHost,
+                snackbar = { MiuixSnackbar(it) },
             )
         },
         popupHost = { MiuixPopupHost() },

@@ -1,6 +1,7 @@
 package com.nadekosu.ui.screen.main
 
 import com.nadekosu.ui.component.GlassSheet
+import com.nadekosu.ui.component.LocalInGlassPopup
 import com.nadekosu.ui.component.PopupCard
 import com.nadekosu.ui.component.PopupTextButton
 import com.nadekosu.ui.component.popupGlassActive
@@ -219,22 +220,49 @@ private fun MiuixModuleMenuSheet(
     val body: @Composable () -> Unit = {
         Column(Modifier.padding(bottom = if (popupGlassActive()) 0.dp else 16.dp)) {
             PopupCard(modifier = Modifier.padding(bottom = 12.dp)) {
-                SwitchPreference(
-                    title = stringResource(R.string.module_sort_action_first),
-                    checked = uiState.sortActionFirst,
-                    onCheckedChange = { checked ->
-                        viewModel.setSortActionFirst(checked)
-                        prefs.putBoolean("module_sort_action_first", checked)
-                    },
-                )
-                SwitchPreference(
-                    title = stringResource(R.string.module_sort_enabled_first),
-                    checked = uiState.sortEnabledFirst,
-                    onCheckedChange = { checked ->
-                        viewModel.setSortEnabledFirst(checked)
-                        prefs.putBoolean("module_sort_enabled_first", checked)
-                    },
-                )
+                // SwitchPreference paints its own opaque row background, which hides the card's
+                // translucency, so on glass we draw a plain row instead and let the card show
+                // through; the stock preference row is kept for the non-glass sheet.
+                if (popupGlassActive()) {
+                    PopupSwitchRow(
+                        title = stringResource(R.string.module_sort_action_first),
+                        checked = uiState.sortActionFirst,
+                        onCheckedChange = { checked ->
+                            viewModel.setSortActionFirst(checked)
+                            prefs.putBoolean("module_sort_action_first", checked)
+                        },
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.5.dp,
+                        color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    )
+                    PopupSwitchRow(
+                        title = stringResource(R.string.module_sort_enabled_first),
+                        checked = uiState.sortEnabledFirst,
+                        onCheckedChange = { checked ->
+                            viewModel.setSortEnabledFirst(checked)
+                            prefs.putBoolean("module_sort_enabled_first", checked)
+                        },
+                    )
+                } else {
+                    SwitchPreference(
+                        title = stringResource(R.string.module_sort_action_first),
+                        checked = uiState.sortActionFirst,
+                        onCheckedChange = { checked ->
+                            viewModel.setSortActionFirst(checked)
+                            prefs.putBoolean("module_sort_action_first", checked)
+                        },
+                    )
+                    SwitchPreference(
+                        title = stringResource(R.string.module_sort_enabled_first),
+                        checked = uiState.sortEnabledFirst,
+                        onCheckedChange = { checked ->
+                            viewModel.setSortEnabledFirst(checked)
+                            prefs.putBoolean("module_sort_enabled_first", checked)
+                        },
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.module_backup_restore),
@@ -261,11 +289,24 @@ private fun MiuixModuleMenuSheet(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             uiState.backupRestoreResult?.let { message ->
+                // A Miuix pill instead of bare text - the plain style read as a stock Material
+                // snackbar next to the rest of this glass sheet.
                 Text(
                     text = message,
                     fontSize = 13.sp,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp),
+                    color = MiuixTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (LocalInGlassPopup.current) {
+                                MiuixTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+                            } else {
+                                MiuixTheme.colorScheme.surfaceContainerHigh
+                            }
+                        )
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
         }
@@ -287,6 +328,29 @@ private fun MiuixModuleMenuSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.navigationBarsPadding()) { body() }
+    }
+}
+
+/** Title + Switch row with no background of its own, for a [SwitchPreference] on glass. */
+@Composable
+private fun PopupSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            fontSize = 16.sp,
+            color = MiuixTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

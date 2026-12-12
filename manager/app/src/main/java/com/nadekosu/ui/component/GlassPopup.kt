@@ -133,6 +133,12 @@ fun GlassPopup(
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
                 setDimAmount(0f)
+                // The dialog theme still ships its own window background (often a translucent
+                // grey/white fill). Left in place it paints across the whole window - including
+                // the status/navigation bar insets, since decorFitsSystemWindows is false here -
+                // which is what made both bars look solid and washed the page colour out behind
+                // them. Clearing it lets only our own scrim + glass draw anything.
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
                 // The dialog theme paints both bars itself unless told otherwise; the scrim
                 // below dims them together with the page, like the stock dialogs.
                 @Suppress("DEPRECATION")

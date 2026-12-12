@@ -799,6 +799,29 @@ private fun MiuixBottomBarCategory(homeUiState: HomeUiState, homeViewModel: Home
     val context = LocalContext.current
     val iconActions = rememberBottomBarIconActions()
     SectionCard(ThemeSettingsCategory.BOTTOM_BAR) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SwitchPreference(
+                title = stringResource(R.string.settings_bottom_bar_liquid_glass),
+                summary = stringResource(R.string.settings_bottom_bar_liquid_glass_summary),
+                startAction = { PrefIcon(Icons.Rounded.BlurOn) },
+                checked = ThemeConfig.isEnableLiquidGlass,
+                onCheckedChange = { isChecked ->
+                    BackgroundManager.saveEnableLiquidGlass(context, isChecked)
+                    if (!isChecked && !ThemeConfig.isEnableBlur) {
+                        BackgroundManager.saveEnableBlurExp(context, false)
+                    }
+                },
+            )
+        }
+        SwitchPreference(
+            title = stringResource(R.string.navigation_bar_badge),
+            summary = stringResource(R.string.navigation_bar_badge_summary),
+            startAction = { PrefIcon(Icons.Rounded.Pin) },
+            checked = homeUiState.showNavigationBarBadge,
+            onCheckedChange = { homeViewModel.handleNavigationBarBadgeChange(context, it) },
+        )
+    }
+    SectionCard {
         bottomBarIconRows.forEach { row ->
             val custom = BottomBarIconStorage.paths[row.slot.key] != null
             ArrowPreference(
@@ -831,27 +854,6 @@ private fun MiuixBottomBarCategory(homeUiState: HomeUiState, homeViewModel: Home
                 onClick = { iconActions.pick(row.slot) },
             )
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SwitchPreference(
-                title = stringResource(R.string.settings_bottom_bar_liquid_glass),
-                summary = stringResource(R.string.settings_bottom_bar_liquid_glass_summary),
-                startAction = { PrefIcon(Icons.Rounded.BlurOn) },
-                checked = ThemeConfig.isEnableLiquidGlass,
-                onCheckedChange = { isChecked ->
-                    BackgroundManager.saveEnableLiquidGlass(context, isChecked)
-                    if (!isChecked && !ThemeConfig.isEnableBlur) {
-                        BackgroundManager.saveEnableBlurExp(context, false)
-                    }
-                },
-            )
-        }
-        SwitchPreference(
-            title = stringResource(R.string.navigation_bar_badge),
-            summary = stringResource(R.string.navigation_bar_badge_summary),
-            startAction = { PrefIcon(Icons.Rounded.Pin) },
-            checked = homeUiState.showNavigationBarBadge,
-            onCheckedChange = { homeViewModel.handleNavigationBarBadgeChange(context, it) },
-        )
     }
 }
 

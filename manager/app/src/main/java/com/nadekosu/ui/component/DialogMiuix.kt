@@ -1,5 +1,10 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import com.nadekosu.ui.component.miuix.MiuixDialogButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +74,31 @@ fun ConfirmDialogMiuix(
     dismiss: () -> Unit,
     showDialog: MutableState<Boolean>
 ) {
+    if (popupGlassActive()) {
+        val cancel = {
+            dismiss()
+            showDialog.value = false
+        }
+        GlassDialog(showDialog.value, visuals.title, cancel) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 325.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                ConfirmDialogBody(visuals)
+            }
+            MiuixDialogButtons(
+                onDismiss = cancel,
+                onConfirm = {
+                    confirm()
+                    showDialog.value = false
+                },
+                confirmText = visuals.confirm ?: stringResource(android.R.string.ok),
+                dismissText = visuals.dismiss ?: stringResource(android.R.string.cancel),
+            )
+        }
+        return
+    }
     WindowDialog(
         show = showDialog.value,
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
@@ -85,20 +115,7 @@ fun ConfirmDialogMiuix(
                         .heightIn(max = 325.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    val textColor = MiuixTheme.colorScheme.onSurface
-                    when {
-                        visuals.isMarkdown -> MarkdownContent(
-                            content = visuals.content,
-                            contentColor = textColor,
-                        )
-
-                        visuals.isHtml -> GithubMarkdown(
-                            content = visuals.content,
-                            backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
-                        )
-
-                        else -> Text(text = visuals.content)
-                    }
+                    ConfirmDialogBody(visuals)
                 }
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -140,6 +157,19 @@ fun MiuixMessageDialog(
     onDismiss: () -> Unit,
     confirmEnabled: Boolean = true,
 ) {
+    if (popupGlassActive()) {
+        GlassDialog(show, title, onDismiss) {
+            Text(text = message, color = MiuixTheme.colorScheme.onSurface)
+            MiuixDialogButtons(
+                onDismiss = onDismiss,
+                onConfirm = onConfirm,
+                confirmEnabled = confirmEnabled,
+                confirmText = confirmText,
+                dismissText = dismissText,
+            )
+        }
+        return
+    }
     WindowDialog(
         show = show,
         title = title,
@@ -157,4 +187,51 @@ fun MiuixMessageDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ConfirmDialogBody(visuals: ConfirmDialogVisuals) {
+    val textColor = MiuixTheme.colorScheme.onSurface
+    when {
+        visuals.isMarkdown -> MarkdownContent(
+            content = visuals.content,
+            contentColor = textColor,
+        )
+
+        visuals.isHtml -> GithubMarkdown(
+            content = visuals.content,
+            backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
+        )
+
+        else -> Text(text = visuals.content)
+    }
+}
+
+@Composable
+private fun GlassDialog(
+    show: Boolean,
+    title: String,
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GlassPopup(
+        show = show,
+        onDismissRequest = onDismissRequest,
+        alignment = Alignment.BottomCenter,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(12.dp)
+            .widthIn(max = 420.dp)
+            .fillMaxWidth(),
+        contentPadding = 24.dp,
+    ) {
+        Text(
+            text = title,
+            fontSize = MiuixTheme.textStyles.title4.fontSize,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        )
+        content()
+    }
 }

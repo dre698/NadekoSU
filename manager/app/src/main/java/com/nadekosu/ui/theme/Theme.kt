@@ -149,6 +149,7 @@ object ThemeConfig {
     var homeTitle by mutableStateOf("")
     var isEnableBlurExp by mutableStateOf(false)
     var isEnableLiquidGlass by mutableStateOf(false)
+    var popupLiquidGlass by mutableStateOf(false)
     var uiStyle by mutableStateOf(UiStyle.DEFAULT)
     var miuixMonet by mutableStateOf(false)
     var isUseBackgroundSeedColor by mutableStateOf(false)
@@ -360,6 +361,11 @@ object BackgroundManager {
         context.appPreferences.putBoolean("enable_liquid_glass", enable)
     }
 
+    fun savePopupLiquidGlass(context: Context, enable: Boolean) {
+        ThemeConfig.popupLiquidGlass = enable
+        context.appPreferences.putBoolean("popup_liquid_glass", enable)
+    }
+
     fun saveEnableBlurExp(context: Context, enable: Boolean) {
         ThemeConfig.isEnableBlurExp = enable
         context.appPreferences.putBoolean("enable_blur_exp", enable)
@@ -437,6 +443,7 @@ object BackgroundManager {
             "enable_liquid_glass",
             prefs.getBoolean("enable_blur", false)
         )
+        ThemeConfig.popupLiquidGlass = prefs.getBoolean("popup_liquid_glass", false)
         ThemeConfig.isUseBackgroundSeedColor = prefs.getBoolean("use_background_seed_color", false)
         ThemeConfig.isUseHomeCardSeedColor = prefs.getBoolean("use_home_card_seed_color", false)
         ThemeConfig.isHighContrastMode = prefs.getBoolean("high_contrast_mode", false)

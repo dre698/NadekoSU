@@ -172,7 +172,7 @@ fun NavContainer(
             }
         }
     }
-    val useBlur = ThemeConfig.isEnableBlur || ThemeConfig.isEnableLiquidGlass
+    val useBlur = ThemeConfig.isEnableBlur || ThemeConfig.isEnableLiquidGlass || ThemeConfig.popupLiquidGlass
 
     lateinit var permissionRequestHandler: ManagedActivityResultLauncher<Array<String>, Map<String, @JvmSuppressWildcards Boolean>>
 

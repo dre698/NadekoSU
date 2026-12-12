@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.GlassPopup
+import com.nadekosu.ui.component.popupGlassActive
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context.CLIPBOARD_SERVICE
@@ -212,12 +214,7 @@ private fun MiuixModuleMenuSheet(
         contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) viewModel.restoreModules(context, uri) }
 
-    // Window-level sheet: drawn above the floating nav bar instead of behind it.
-    WindowBottomSheet(
-        show = show,
-        title = stringResource(R.string.menu_options),
-        onDismissRequest = onDismiss,
-    ) {
+    val body: @Composable () -> Unit = {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Card(colors = miuixCardColors(), modifier = Modifier.padding(bottom = 12.dp)) {
                 SwitchPreference(
@@ -270,6 +267,34 @@ private fun MiuixModuleMenuSheet(
                 )
             }
         }
+    }
+
+    if (popupGlassActive()) {
+        GlassPopup(
+            show = show,
+            onDismissRequest = onDismiss,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.padding(8.dp).fillMaxWidth(),
+            contentPadding = 16.dp,
+        ) {
+            Text(
+                text = stringResource(R.string.menu_options),
+                fontWeight = FontWeight.Medium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            )
+            body()
+        }
+        return
+    }
+
+    // Window-level sheet: drawn above the floating nav bar instead of behind it.
+    WindowBottomSheet(
+        show = show,
+        title = stringResource(R.string.menu_options),
+        onDismissRequest = onDismiss,
+    ) {
+        body()
     }
 }
 

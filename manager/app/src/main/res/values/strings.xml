@@ -920,4 +920,6 @@ Important Note:\n
     <string name="top_bar_home_title">Home title</string>
     <string name="top_bar_liquid_glass">Top bar liquid glass</string>
     <string name="top_bar_liquid_glass_summary">Use the liquid glass top bar (Android 13+)</string>
+    <string name="popup_liquid_glass">Popup liquid glass</string>
+    <string name="popup_liquid_glass_summary">Glass effect on menus and dialogs (Android 13+)</string>
 </resources>

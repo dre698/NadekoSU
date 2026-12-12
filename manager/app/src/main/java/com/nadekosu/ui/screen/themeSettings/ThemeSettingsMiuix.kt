@@ -1109,6 +1109,15 @@ private fun MiuixThemeCategory(actions: ThemePackageActions) {
                 )
             },
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            SwitchPreference(
+                title = stringResource(R.string.popup_liquid_glass),
+                summary = stringResource(R.string.popup_liquid_glass_summary),
+                startAction = { PrefIcon(Icons.Rounded.BlurOn) },
+                checked = ThemeConfig.popupLiquidGlass,
+                onCheckedChange = { BackgroundManager.savePopupLiquidGlass(context, it) },
+            )
+        }
         ArrowPreference(
             title = stringResource(R.string.theme_import),
             summary = stringResource(R.string.theme_import_summary),

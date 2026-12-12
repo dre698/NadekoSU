@@ -1,5 +1,10 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.GlassPopup
+import com.nadekosu.ui.component.popupGlassActive
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.nadekosu.ui.component.MiuixPillTitle
 import com.nadekosu.ui.component.glassPill
 import com.nadekosu.ui.component.TopBarScope
@@ -386,6 +391,35 @@ private fun MiuixRebootAction() {
             contentDescription = stringResource(id = R.string.reboot),
             tint = MiuixTheme.colorScheme.onBackground,
         )
+    }
+    if (popupGlassActive()) {
+        GlassPopup(
+            show = expanded,
+            onDismissRequest = { expanded = false },
+            alignment = Alignment.TopEnd,
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(top = 56.dp, end = 16.dp)
+                .width(IntrinsicSize.Max),
+            corner = 24.dp,
+            contentPadding = 8.dp,
+        ) {
+            options.forEach { (id, reason) ->
+                Text(
+                    text = stringResource(id),
+                    fontSize = MiuixTheme.textStyles.body1.fontSize,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            expanded = false
+                            reboot(reason)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                )
+            }
+        }
+        return
     }
     WindowListPopup(
         show = expanded,

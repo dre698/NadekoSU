@@ -177,7 +177,7 @@ fun MainScreen(pagerGestureMode: Int = 0) {
                         val snackBarHostState = remember { SnackbarHostState() }
                         CompositionLocalProvider(
                             LocalSnackbarHost provides snackBarHostState,
-                            LocalBlurState provides rememberMaterial3BlurBackdrop(ThemeConfig.isEnableBlur || ThemeConfig.isEnableLiquidGlass),
+                            LocalBlurState provides rememberMaterial3BlurBackdrop(ThemeConfig.isEnableBlur || ThemeConfig.isEnableLiquidGlass || ThemeConfig.popupLiquidGlass),
                             LocalIsCurrentPage provides isCurrentPage,
                         ) {
                             val destination = pages[pageIndex]

@@ -270,7 +270,8 @@ fun MiuixPageScaffold(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             ),
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().blurSource()) { content(innerPadding, scrollBehavior) }
+            // The page colour goes into the recording too, or the Material base tints the blur
+            Box(Modifier.fillMaxSize().blurSource().background(color)) { content(innerPadding, scrollBehavior) }
             overlay()
         }
     }

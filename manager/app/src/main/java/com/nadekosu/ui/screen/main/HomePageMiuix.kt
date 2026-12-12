@@ -268,6 +268,7 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
                 modifier = Modifier
                     .fillMaxSize()
                     .blurSource()
+                    .background(if (hasBackground) Color.Transparent else surface)
                     .overScrollVertical()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = PaddingValues(

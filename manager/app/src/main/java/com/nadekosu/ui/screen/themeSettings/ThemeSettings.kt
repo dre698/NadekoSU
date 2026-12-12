@@ -271,7 +271,7 @@ private fun MaterialThemeSettingsScreen() {
             AdaptiveTopAppBar(
                 compact = true,
                 modifier = Modifier
-                    .blurEffect(pills = true),
+                    .blurEffect(),
                 title = {
                     Text(
                         text = stringResource(R.string.theme_settings)

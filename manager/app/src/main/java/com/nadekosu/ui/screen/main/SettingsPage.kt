@@ -904,7 +904,7 @@ private fun TopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     AdaptiveTopAppBar(
-        modifier = Modifier.blurEffect(pills = true
+        modifier = Modifier.blurEffect(
         ),
         title = {
             Text(text = stringResource(R.string.settings))

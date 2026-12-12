@@ -244,7 +244,7 @@ fun SearchAppBar(
             )
             .then(
                 if (haze) {
-                    Modifier.blurEffect(pills = true)
+                    Modifier.blurEffect()
                 } else Modifier
             )
     ) {

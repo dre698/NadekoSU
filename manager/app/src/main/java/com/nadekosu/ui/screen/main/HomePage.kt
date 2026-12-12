@@ -530,7 +530,7 @@ private fun TopBar(
     val navigator = LocalNavigator.current
 
     AdaptiveTopAppBar(
-        modifier = Modifier.blurEffect(),
+        modifier = Modifier.blurEffect(pills = true),
         title = {
             Text(
                 text = homeTitle()

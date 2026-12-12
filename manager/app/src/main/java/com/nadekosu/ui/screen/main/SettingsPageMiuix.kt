@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.MiuixPillTitle
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.util.LocalBlurState
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
@@ -209,19 +210,23 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
             TopBarScope(autoHide) {
-                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
+                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
                     if (ThemeConfig.topBarCompact) {
-                        SmallTopAppBar(
-                            color = barColor,
-                            title = stringResource(R.string.settings),
-                            scrollBehavior = scrollBehavior,
-                        )
+                        MiuixPillTitle(stringResource(R.string.settings)) { shownTitle ->
+                            SmallTopAppBar(
+                                color = barColor,
+                                title = shownTitle,
+                                scrollBehavior = scrollBehavior,
+                            )
+                        }
                     } else {
-                        TopAppBar(
-                            color = barColor,
-                            title = stringResource(R.string.settings),
-                            scrollBehavior = scrollBehavior,
-                        )
+                        MiuixPillTitle(stringResource(R.string.settings)) { shownTitle ->
+                            TopAppBar(
+                                color = barColor,
+                                title = shownTitle,
+                                scrollBehavior = scrollBehavior,
+                            )
+                        }
                     }
                 }
             }

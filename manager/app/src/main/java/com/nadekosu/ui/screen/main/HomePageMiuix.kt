@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.MiuixPillTitle
+import com.nadekosu.ui.component.glassPill
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.theme.blurEffect
 import com.nadekosu.ui.theme.blurSource
@@ -202,47 +204,55 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
             TopBarScope(autoHide) {
-                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
+                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
                     if (ThemeConfig.topBarCompact) {
-                        SmallTopAppBar(
-                            color = barColor,
-                            title = homeTitle(),
-                            actions = {
-                                if (uiState.isCoreDataLoaded) {
-                                    if (uiState.systemInfo.susfsVersionSupported) {
-                                        IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Tune,
-                                                contentDescription = stringResource(R.string.susfs_config_setting_title),
-                                                tint = MiuixTheme.colorScheme.onBackground,
-                                            )
+                        MiuixPillTitle(homeTitle()) { shownTitle ->
+                            SmallTopAppBar(
+                                color = barColor,
+                                title = shownTitle,
+                                actions = {
+                                    Row(Modifier.glassPill(tint = MiuixTheme.colorScheme.surfaceContainer)) {
+                                    if (uiState.isCoreDataLoaded) {
+                                        if (uiState.systemInfo.susfsVersionSupported) {
+                                            IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Tune,
+                                                    contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                                    tint = MiuixTheme.colorScheme.onBackground,
+                                                )
+                                            }
                                         }
+                                        KsuIsValid { MiuixRebootAction() }
                                     }
-                                    KsuIsValid { MiuixRebootAction() }
-                                }
-                            },
-                            scrollBehavior = scrollBehavior,
-                        )
+                                    }
+                                },
+                                scrollBehavior = scrollBehavior,
+                            )
+                        }
                     } else {
-                        TopAppBar(
-                            color = barColor,
-                            title = homeTitle(),
-                            actions = {
-                                if (uiState.isCoreDataLoaded) {
-                                    if (uiState.systemInfo.susfsVersionSupported) {
-                                        IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Tune,
-                                                contentDescription = stringResource(R.string.susfs_config_setting_title),
-                                                tint = MiuixTheme.colorScheme.onBackground,
-                                            )
+                        MiuixPillTitle(homeTitle()) { shownTitle ->
+                            TopAppBar(
+                                color = barColor,
+                                title = shownTitle,
+                                actions = {
+                                    Row(Modifier.glassPill(tint = MiuixTheme.colorScheme.surfaceContainer)) {
+                                    if (uiState.isCoreDataLoaded) {
+                                        if (uiState.systemInfo.susfsVersionSupported) {
+                                            IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Tune,
+                                                    contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                                    tint = MiuixTheme.colorScheme.onBackground,
+                                                )
+                                            }
                                         }
+                                        KsuIsValid { MiuixRebootAction() }
                                     }
-                                    KsuIsValid { MiuixRebootAction() }
-                                }
-                            },
-                            scrollBehavior = scrollBehavior,
-                        )
+                                    }
+                                },
+                                scrollBehavior = scrollBehavior,
+                            )
+                        }
                     }
                 }
             }

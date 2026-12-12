@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import com.nadekosu.ui.component.AdaptiveTopAppBar
 import androidx.compose.material.icons.twotone.UnfoldLess
 import androidx.compose.material.icons.twotone.VerticalAlignTop
 import androidx.compose.material.icons.twotone.Title
@@ -267,9 +268,10 @@ private fun MaterialThemeSettingsScreen() {
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            AdaptiveTopAppBar(
+                compact = true,
                 modifier = Modifier
-                    .blurEffect(),
+                    .blurEffect(pills = true),
                 title = {
                     Text(
                         text = stringResource(R.string.theme_settings)

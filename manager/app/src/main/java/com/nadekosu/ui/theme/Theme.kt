@@ -721,13 +721,17 @@ fun Modifier.blurSource(): Modifier {
  * @return modified modifier
  */
 @Composable
-fun Modifier.blurEffect(tint: Color? = null, allowGlass: Boolean = true): Modifier {
+fun Modifier.blurEffect(
+    tint: Color? = null,
+    allowGlass: Boolean = true,
+    pills: Boolean = false,
+): Modifier {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
     // The backdrop also exists when only the bottom bar glass is on; top bars follow the blur switch.
     if (!ThemeConfig.isEnableBlur) return this
 
     if (allowGlass && ThemeConfig.topBarLiquidGlass) {
-        return LocalBlurState.current?.let { backdrop -> topBarGlass(backdrop, tint) } ?: this
+        return LocalBlurState.current?.let { backdrop -> topBarGlass(backdrop, tint, pills) } ?: this
     }
 
     return LocalBlurState.current?.let { backdrop ->
@@ -756,7 +760,7 @@ fun Modifier.blurEffect(tint: Color? = null, allowGlass: Boolean = true): Modifi
  * once content is under the bar, so an expanded title sits on the plain page.
  */
 @Composable
-private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?): Modifier {
+private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?, pills: Boolean): Modifier {
     val scroll = LocalTopBarScroll.current
     val amount by animateFloatAsState(
         targetValue = if (scroll == null || scroll.scrolled) 1f else 0f,
@@ -773,9 +777,8 @@ private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?): Modifie
     val side = with(density) { 8.dp.roundToPx() }
     val bottom = with(density) { 4.dp.roundToPx() }
 
-    return this
-        // Keeps the clock readable over content now that the card stops short of the status bar
-        .drawBehind {
+    // Keeps the clock readable over content now that the card stops short of the status bar
+    val scrim = this.drawBehind {
             drawRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(base.copy(alpha = 0.9f * amount), Color.Transparent),
@@ -784,6 +787,9 @@ private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?): Modifie
                 size = Size(size.width, top.toFloat()),
             )
         }
+    if (pills) return scrim
+
+    return scrim
         // Shrink the area the glass is drawn in...
         .layout { measurable, constraints ->
             val placeable = measurable.measure(constraints.offset(-side * 2, -(top + bottom)))

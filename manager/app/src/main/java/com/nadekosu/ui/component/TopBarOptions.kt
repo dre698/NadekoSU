@@ -1,5 +1,9 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,7 +76,11 @@ val LocalTopBarScroll = compositionLocalOf<TopBarAutoHide?> { null }
 
 @Composable
 fun TopBarScope(state: TopBarAutoHide, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalTopBarScroll provides state, content = content)
+    CompositionLocalProvider(
+        LocalTopBarScroll provides state,
+        LocalInTopBar provides true,
+        content = content,
+    )
 }
 
 @Composable
@@ -122,12 +130,36 @@ fun AdaptiveTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     compact: Boolean = ThemeConfig.topBarCompact,
 ) {
+    CompositionLocalProvider(LocalInTopBar provides true) {
+    val pills = topBarPillsActive()
+    val scrolled = LocalTopBarScroll.current?.scrolled != false
+    val titleSlot: @Composable () -> Unit = if (pills) {
+        {
+            Box(
+                Modifier
+                    .glassPill()
+                    .padding(horizontal = if (scrolled) 14.dp else 0.dp, vertical = if (scrolled) 4.dp else 0.dp)
+            ) { title() }
+        }
+    } else {
+        title
+    }
+    val navigationSlot: @Composable () -> Unit = if (pills) {
+        { Box(Modifier.glassPill()) { navigationIcon() } }
+    } else {
+        navigationIcon
+    }
+    val actionSlot: @Composable RowScope.() -> Unit = if (pills) {
+        { Row(Modifier.padding(end = 8.dp).glassPill()) { actions() } }
+    } else {
+        actions
+    }
     if (compact) {
         TopAppBar(
-            title = title,
+            title = titleSlot,
             modifier = modifier,
-            navigationIcon = navigationIcon,
-            actions = actions,
+            navigationIcon = navigationSlot,
+            actions = actionSlot,
             windowInsets = windowInsets,
             colors = colors,
             // No scroll behavior: it would reuse the large bar's collapse offset and clip the title
@@ -135,13 +167,14 @@ fun AdaptiveTopAppBar(
         )
     } else {
         LargeFlexibleTopAppBar(
-            title = title,
+            title = titleSlot,
             modifier = modifier,
-            navigationIcon = navigationIcon,
-            actions = actions,
+            navigationIcon = navigationSlot,
+            actions = actionSlot,
             windowInsets = windowInsets,
             colors = colors,
             scrollBehavior = scrollBehavior,
         )
+    }
     }
 }

@@ -1,5 +1,6 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.runtime.CompositionLocalProvider
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
@@ -91,6 +92,7 @@ private fun CompactSearchBar(
     val focused by interactionSource.collectIsFocusedAsState()
     val pressed by interactionSource.collectIsPressedAsState()
     val colors = inputFieldColors()
+    val pills = LocalInTopBar.current && topBarPillsActive()
     val coroutineScope = rememberCoroutineScope()
 
     val isImeVisible = WindowInsets.isImeVisible
@@ -137,9 +139,19 @@ private fun CompactSearchBar(
         state = textFieldState,
         modifier = modifier
             .fillMaxWidth()
-            .clip(CircleShape)
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = CardConfig.cardAlpha)
+            .then(
+                if (pills) {
+                    Modifier.glassPill(
+                        always = true,
+                        tint = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                } else {
+                    Modifier
+                        .clip(CircleShape)
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = CardConfig.cardAlpha)
+                        )
+                }
             )
             .heightIn(0.dp, 45.dp)
             .focusRequester(focusRequester)
@@ -188,7 +200,8 @@ private fun CompactSearchBar(
                             ),
                         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                     )
-                Box(Modifier.textFieldBackground(containerColor::value, shape))
+                // The glass pill is the background when it is on
+                if (!pills) Box(Modifier.textFieldBackground(containerColor::value, shape))
             },
             enabled = true,
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -231,8 +244,7 @@ fun SearchAppBar(
             )
             .then(
                 if (haze) {
-                    Modifier.blurEffect(
-                    )
+                    Modifier.blurEffect(pills = true)
                 } else Modifier
             )
     ) {
@@ -269,6 +281,7 @@ fun SearchAppBar(
             ),
         )
 
+        CompositionLocalProvider(LocalInTopBar provides true) {
         CompactSearchBar(
             modifier = Modifier
                 .fillMaxWidth()
@@ -291,6 +304,8 @@ fun SearchAppBar(
                 )
             },
         )
+
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
     }

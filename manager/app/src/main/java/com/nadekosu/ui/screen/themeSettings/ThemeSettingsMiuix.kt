@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import com.nadekosu.ui.component.MiuixPillTitle
+import com.nadekosu.ui.component.glassPill
 import androidx.compose.foundation.layout.Box
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.rememberTopBarAutoHide
@@ -233,21 +235,26 @@ private fun MiuixThemeSettingsContent() {
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
             TopBarScope(autoHide) {
-                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
-                    TopAppBar(
-                        color = if (blur || hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha),
-                        title = stringResource(R.string.theme_settings),
-                        navigationIcon = {
-                            IconButton(onClick = { navigator.pop() }) {
-                                Icon(
-                                    imageVector = MiuixIcons.Back,
-                                    contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.onBackground,
-                                )
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                    )
+                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
+                    MiuixPillTitle(stringResource(R.string.theme_settings)) { shownTitle ->
+                        TopAppBar(
+                            color = if (blur || hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha),
+                            title = shownTitle,
+                            navigationIcon = {
+                                IconButton(
+    modifier = Modifier.glassPill(tint = MiuixTheme.colorScheme.surfaceContainer),
+    onClick = { navigator.pop() },
+) {
+                                    Icon(
+                                        imageVector = MiuixIcons.Back,
+                                        contentDescription = null,
+                                        tint = MiuixTheme.colorScheme.onBackground,
+                                    )
+                                }
+                            },
+                            scrollBehavior = scrollBehavior,
+                        )
+                    }
                 }
             }
         },

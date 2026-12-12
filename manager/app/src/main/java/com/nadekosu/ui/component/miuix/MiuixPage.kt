@@ -1,5 +1,13 @@
 package com.nadekosu.ui.component.miuix
 
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import com.nadekosu.ui.component.glassPill
+import com.nadekosu.ui.component.LocalInTopBar
+import com.nadekosu.ui.component.topBarPillsActive
+import com.nadekosu.ui.component.MiuixPillTitle
 import com.nadekosu.ui.component.TopBarScope
 import android.os.Build
 import com.nadekosu.ui.theme.blurEffect
@@ -233,26 +241,29 @@ fun MiuixPageScaffold(
                       Modifier
                           .topBarAutoHide(autoHide)
                           .background(barColor)
-                          .blurEffect(blurTint)
+                          .blurEffect(blurTint, pills = true)
                   ) {
-                    if (smallTitle || ThemeConfig.topBarCompact) {
-                        SmallTopAppBar(
-                            title = title,
-                            subtitle = subtitle,
-                            color = Color.Transparent,
-                            navigationIcon = navigation,
-                            actions = actions,
-                            scrollBehavior = scrollBehavior,
-                        )
-                    } else {
-                        TopAppBar(
-                            title = title,
-                            subtitle = subtitle,
-                            color = Color.Transparent,
-                            navigationIcon = navigation,
-                            actions = actions,
-                            scrollBehavior = scrollBehavior,
-                        )
+                    val pillTint = MiuixTheme.colorScheme.surfaceContainer
+                    MiuixPillTitle(title) { shownTitle ->
+                        if (smallTitle || ThemeConfig.topBarCompact) {
+                            SmallTopAppBar(
+                                title = shownTitle,
+                                subtitle = subtitle,
+                                color = Color.Transparent,
+                                navigationIcon = { Box(Modifier.glassPill(tint = pillTint)) { navigation() } },
+                                actions = { Row(Modifier.glassPill(tint = pillTint)) { actions() } },
+                                scrollBehavior = scrollBehavior,
+                            )
+                        } else {
+                            TopAppBar(
+                                title = shownTitle,
+                                subtitle = subtitle,
+                                color = Color.Transparent,
+                                navigationIcon = { Box(Modifier.glassPill(tint = pillTint)) { navigation() } },
+                                actions = { Row(Modifier.glassPill(tint = pillTint)) { actions() } },
+                                scrollBehavior = scrollBehavior,
+                            )
+                        }
                     }
                     topBarBottom?.invoke()
                   }
@@ -323,6 +334,42 @@ fun MiuixSearchField(
     label: String,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalInTopBar.current && topBarPillsActive()) {
+        BasicTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            singleLine = true,
+            textStyle = TextStyle(color = MiuixTheme.colorScheme.onBackground, fontSize = 16.sp),
+            cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 12.dp),
+            decorationBox = { field ->
+                Row(
+                    modifier = Modifier
+                        .glassPill(always = true, tint = MiuixTheme.colorScheme.surfaceContainerHigh)
+                        .height(44.dp)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 10.dp),
+                        tint = MiuixTheme.colorScheme.onSurfaceContainerHigh,
+                    )
+                    Box(Modifier.weight(1f)) {
+                        if (query.isEmpty()) {
+                            Text(label, color = MiuixTheme.colorScheme.onSurfaceContainerHigh)
+                        }
+                        field()
+                    }
+                }
+            },
+        )
+        return
+    }
     InputField(
         query = query,
         onQueryChange = onQueryChange,

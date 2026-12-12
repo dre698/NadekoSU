@@ -1,5 +1,6 @@
 package com.nadekosu.ui.component.miuix
 
+import com.nadekosu.ui.component.TopBarScope
 import android.os.Build
 import com.nadekosu.ui.theme.blurEffect
 import com.nadekosu.ui.theme.blurSource
@@ -226,34 +227,36 @@ fun MiuixPageScaffold(
         Scaffold(
             modifier = modifier.nestedScroll(autoHide),
             topBar = {
-              // The background sits on the column so the bar and pinned header share it
-              Column(
-                  Modifier
-                      .topBarAutoHide(autoHide)
-                      .background(barColor)
-                      .blurEffect(blurTint)
-              ) {
-                if (smallTitle || ThemeConfig.topBarCompact) {
-                    SmallTopAppBar(
-                        title = title,
-                        subtitle = subtitle,
-                        color = Color.Transparent,
-                        navigationIcon = navigation,
-                        actions = actions,
-                        scrollBehavior = scrollBehavior,
-                    )
-                } else {
-                    TopAppBar(
-                        title = title,
-                        subtitle = subtitle,
-                        color = Color.Transparent,
-                        navigationIcon = navigation,
-                        actions = actions,
-                        scrollBehavior = scrollBehavior,
-                    )
+                TopBarScope(autoHide) {
+                  // The background sits on the column so the bar and pinned header share it
+                  Column(
+                      Modifier
+                          .topBarAutoHide(autoHide)
+                          .background(barColor)
+                          .blurEffect(blurTint)
+                  ) {
+                    if (smallTitle || ThemeConfig.topBarCompact) {
+                        SmallTopAppBar(
+                            title = title,
+                            subtitle = subtitle,
+                            color = Color.Transparent,
+                            navigationIcon = navigation,
+                            actions = actions,
+                            scrollBehavior = scrollBehavior,
+                        )
+                    } else {
+                        TopAppBar(
+                            title = title,
+                            subtitle = subtitle,
+                            color = Color.Transparent,
+                            navigationIcon = navigation,
+                            actions = actions,
+                            scrollBehavior = scrollBehavior,
+                        )
+                    }
+                    topBarBottom?.invoke()
+                  }
                 }
-                topBarBottom?.invoke()
-              }
             },
             bottomBar = bottomBar,
             floatingActionButton = floatingActionButton,

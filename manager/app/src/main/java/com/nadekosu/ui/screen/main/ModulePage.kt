@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.rememberMainScrollBehavior
 import com.nadekosu.ui.component.rememberTopBarAutoHide
 import com.nadekosu.ui.component.topBarAutoHide
@@ -390,38 +391,40 @@ fun ModulePage(bottomPadding: Dp) {
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-          Box(Modifier.topBarAutoHide(autoHide)) {
-            SearchAppBar(
-                compact = ThemeConfig.topBarCompact,
-                title = stringResource(R.string.module),
-                searchText = uiState.search,
-                onSearchTextChange = viewModel::updateSearch,
-                dropdownContent = {
-                    IconButton(
-                        onClick = { showBottomSheet = true },
-                    ) {
-                        Icon(
-                            imageVector = Icons.TwoTone.MoreVert,
-                            contentDescription = stringResource(id = R.string.settings),
-                        )
-                    }
-                },
-                navigationContent = {
-                    IconButton(
-                        onClick = {
-                            navigator.push(Route.ModuleRepo)
+            TopBarScope(autoHide) {
+              Box(Modifier.topBarAutoHide(autoHide)) {
+                SearchAppBar(
+                    compact = ThemeConfig.topBarCompact,
+                    title = stringResource(R.string.module),
+                    searchText = uiState.search,
+                    onSearchTextChange = viewModel::updateSearch,
+                    dropdownContent = {
+                        IconButton(
+                            onClick = { showBottomSheet = true },
+                        ) {
+                            Icon(
+                                imageVector = Icons.TwoTone.MoreVert,
+                                contentDescription = stringResource(id = R.string.settings),
+                            )
                         }
-                    ) {
-                        Icon(
-                            imageVector = Icons.TwoTone.Cloud,
-                            contentDescription = stringResource(id = R.string.module_repo),
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                searchBarPlaceHolderText = stringResource(R.string.search_modules),
-            )
-          }
+                    },
+                    navigationContent = {
+                        IconButton(
+                            onClick = {
+                                navigator.push(Route.ModuleRepo)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.TwoTone.Cloud,
+                                contentDescription = stringResource(id = R.string.module_repo),
+                            )
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                    searchBarPlaceHolderText = stringResource(R.string.search_modules),
+                )
+              }
+            }
         },
         floatingActionButton = {
             if (hideInstallButton) return@Scaffold

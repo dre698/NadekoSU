@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,7 +35,15 @@ class TopBarAutoHide : NestedScrollConnection {
     var hidden by mutableStateOf(false)
         private set
 
+    /** True once the list has moved under the bar, i.e. after any large title has collapsed. */
+    var scrolled by mutableStateOf(false)
+        private set
+    private var offset = 0f
+
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        // Leftover downward scroll means the list is back at its top
+        offset = if (available.y > 0f) 0f else (offset - consumed.y).coerceAtLeast(0f)
+        scrolled = offset > 1f
         if (consumed.y < -1f) {
             hidden = true
         } else if (consumed.y > 1f || available.y > 1f) {
@@ -41,6 +51,14 @@ class TopBarAutoHide : NestedScrollConnection {
         }
         return Offset.Zero
     }
+}
+
+/** Lets the bar's glass know whether anything is underneath it. Null on pages that do not track it. */
+val LocalTopBarScroll = compositionLocalOf<TopBarAutoHide?> { null }
+
+@Composable
+fun TopBarScope(state: TopBarAutoHide, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTopBarScroll provides state, content = content)
 }
 
 @Composable

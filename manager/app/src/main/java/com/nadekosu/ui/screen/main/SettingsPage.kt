@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.AdaptiveTopAppBar
 import com.nadekosu.ui.component.rememberMainScrollBehavior
 import com.nadekosu.ui.component.rememberTopBarAutoHide
@@ -159,8 +160,10 @@ private fun MaterialSettingsPage(bottomPadding: Dp) {
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            Box(Modifier.topBarAutoHide(autoHide)) {
-                TopBar(scrollBehavior = scrollBehavior)
+            TopBarScope(autoHide) {
+                Box(Modifier.topBarAutoHide(autoHide)) {
+                    TopBar(scrollBehavior = scrollBehavior)
+                }
             }
         },
         snackbarHost = {

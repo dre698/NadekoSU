@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.AdaptiveTopAppBar
 import com.nadekosu.ui.component.rememberMainScrollBehavior
 import androidx.compose.foundation.layout.Box
@@ -175,11 +176,13 @@ private fun MaterialHomePage(
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            Box(Modifier.topBarAutoHide(autoHide)) {
-                TopBar(
-                    uiState = uiState,
-                    scrollBehavior = scrollBehavior,
-                )
+            TopBarScope(autoHide) {
+                Box(Modifier.topBarAutoHide(autoHide)) {
+                    TopBar(
+                        uiState = uiState,
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
             }
         },
         containerColor = Color.Transparent,

@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.theme.blurEffect
 import com.nadekosu.ui.theme.blurSource
 import com.nadekosu.ui.util.LocalBlurState
@@ -200,47 +201,49 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
-                if (ThemeConfig.topBarCompact) {
-                    SmallTopAppBar(
-                        color = barColor,
-                        title = homeTitle(),
-                        actions = {
-                            if (uiState.isCoreDataLoaded) {
-                                if (uiState.systemInfo.susfsVersionSupported) {
-                                    IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Tune,
-                                            contentDescription = stringResource(R.string.susfs_config_setting_title),
-                                            tint = MiuixTheme.colorScheme.onBackground,
-                                        )
+            TopBarScope(autoHide) {
+                Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
+                    if (ThemeConfig.topBarCompact) {
+                        SmallTopAppBar(
+                            color = barColor,
+                            title = homeTitle(),
+                            actions = {
+                                if (uiState.isCoreDataLoaded) {
+                                    if (uiState.systemInfo.susfsVersionSupported) {
+                                        IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Tune,
+                                                contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                                tint = MiuixTheme.colorScheme.onBackground,
+                                            )
+                                        }
                                     }
+                                    KsuIsValid { MiuixRebootAction() }
                                 }
-                                KsuIsValid { MiuixRebootAction() }
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                    )
-                } else {
-                    TopAppBar(
-                        color = barColor,
-                        title = homeTitle(),
-                        actions = {
-                            if (uiState.isCoreDataLoaded) {
-                                if (uiState.systemInfo.susfsVersionSupported) {
-                                    IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Tune,
-                                            contentDescription = stringResource(R.string.susfs_config_setting_title),
-                                            tint = MiuixTheme.colorScheme.onBackground,
-                                        )
+                            },
+                            scrollBehavior = scrollBehavior,
+                        )
+                    } else {
+                        TopAppBar(
+                            color = barColor,
+                            title = homeTitle(),
+                            actions = {
+                                if (uiState.isCoreDataLoaded) {
+                                    if (uiState.systemInfo.susfsVersionSupported) {
+                                        IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Tune,
+                                                contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                                tint = MiuixTheme.colorScheme.onBackground,
+                                            )
+                                        }
                                     }
+                                    KsuIsValid { MiuixRebootAction() }
                                 }
-                                KsuIsValid { MiuixRebootAction() }
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                    )
+                            },
+                            scrollBehavior = scrollBehavior,
+                        )
+                    }
                 }
             }
         },

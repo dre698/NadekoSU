@@ -1,5 +1,14 @@
 package com.nadekosu.ui.theme
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
+import com.nadekosu.ui.component.LocalTopBarScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -742,31 +751,71 @@ fun Modifier.blurEffect(tint: Color? = null, allowGlass: Boolean = true): Modifi
 }
 
 
-/** Same refraction as the floating bottom bar, shaped for a bar that hangs from the top. */
+/**
+ * Same refraction as the floating bottom bar, drawn as a card below the status bar. It only shows
+ * once content is under the bar, so an expanded title sits on the plain page.
+ */
 @Composable
 private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?): Modifier {
-    val shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-    val surface = (tint ?: MaterialTheme.colorScheme.surfaceContainer)
-        .copy(alpha = 0.4f * ThemeConfig.topBarAlpha)
+    val scroll = LocalTopBarScroll.current
+    val amount by animateFloatAsState(
+        targetValue = if (scroll == null || scroll.scrolled) 1f else 0f,
+        label = "topBarGlass",
+    )
     val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
+    if (amount <= 0.01f) return this
 
-    return this.then(
-        Modifier.drawBackdrop(
+    val shape = RoundedCornerShape(24.dp)
+    val base = tint ?: MaterialTheme.colorScheme.surfaceContainer
+    val surface = base.copy(alpha = 0.4f * ThemeConfig.topBarAlpha * amount)
+    val density = LocalDensity.current
+    val top = WindowInsets.statusBars.getTop(density)
+    val side = with(density) { 8.dp.roundToPx() }
+    val bottom = with(density) { 4.dp.roundToPx() }
+
+    return this
+        // Keeps the clock readable over content now that the card stops short of the status bar
+        .drawBehind {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(base.copy(alpha = 0.9f * amount), Color.Transparent),
+                    endY = top.toFloat(),
+                ),
+                size = Size(size.width, top.toFloat()),
+            )
+        }
+        // Shrink the area the glass is drawn in...
+        .layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints.offset(-side * 2, -(top + bottom)))
+            layout(placeable.width + side * 2, placeable.height + top + bottom) {
+                placeable.place(side, top)
+            }
+        }
+        .drawBackdrop(
             backdrop = backdrop,
             shape = { shape },
             effects = {
                 padding = maxOf(padding, 40.dp.toPx())
                 vibrancy()
-                blur(4.dp.toPx(), 4.dp.toPx())
+                blur(4.dp.toPx() * amount, 4.dp.toPx() * amount)
                 lens(
-                    refractionHeight = 24.dp.toPx(),
-                    refractionAmount = 24.dp.toPx(),
+                    refractionHeight = 24.dp.toPx() * amount,
+                    refractionAmount = 24.dp.toPx() * amount,
                 )
             },
-            highlight = { highlight.value.copy(alpha = 0.75f) },
+            highlight = { highlight.value.copy(alpha = 0.75f * amount) },
             onDrawSurface = { drawRect(surface) },
         )
-    )
+        // ...then give the bar its full size back, so nothing inside it moves
+        .layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints.offset(side * 2, top + bottom))
+            layout(
+                (placeable.width - side * 2).coerceAtLeast(0),
+                (placeable.height - top - bottom).coerceAtLeast(0),
+            ) {
+                placeable.place(-side, -top)
+            }
+        }
 }
 
 fun Modifier.renderBackgroundBlur(

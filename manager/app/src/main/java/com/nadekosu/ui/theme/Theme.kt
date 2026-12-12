@@ -782,7 +782,8 @@ private fun Modifier.topBarGlass(backdrop: LayerBackdrop, tint: Color?, pills: B
     val density = LocalDensity.current
     val top = WindowInsets.statusBars.getTop(density)
     val side = with(density) { 8.dp.roundToPx() }
-    val bottom = with(density) { 4.dp.roundToPx() }
+    // The card ends where the bar does: the title stays centred and the search field keeps an even margin
+    val bottom = 0
 
     // Keeps the clock readable over content now that the card stops short of the status bar
     val scrim = this.drawBehind {

@@ -914,4 +914,8 @@ Important Note:\n
     <string name="undo" translatable="false">Undo</string>
     <string name="home_card_seed_color" translatable="false">Home card color</string>
     <string name="home_card_seed_color_summary" translatable="false">Extract theme color from the home card banner or dynamic background</string>
+    <string name="top_bar_compact">Compact title</string>
+    <string name="top_bar_auto_hide">Auto-hide on scroll</string>
+    <string name="top_bar_opacity">Top bar opacity</string>
+    <string name="top_bar_home_title">Home title</string>
 </resources>

@@ -1,0 +1,113 @@
+package com.nadekosu.ui.component
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.TopAppBarState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import com.nadekosu.R
+import com.nadekosu.ui.theme.ThemeConfig
+import kotlin.math.roundToInt
+
+/** Tracks scroll direction so the top bar can slide away while scrolling down. */
+class TopBarAutoHide : NestedScrollConnection {
+    var hidden by mutableStateOf(false)
+        private set
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (consumed.y < -1f) {
+            hidden = true
+        } else if (consumed.y > 1f || available.y > 1f) {
+            hidden = false
+        }
+        return Offset.Zero
+    }
+}
+
+@Composable
+fun rememberTopBarAutoHide(): TopBarAutoHide = remember { TopBarAutoHide() }
+
+/** Shrinks the bar down to the status bar height while hidden. */
+@Composable
+fun Modifier.topBarAutoHide(state: TopBarAutoHide): Modifier {
+    val fraction by animateFloatAsState(
+        targetValue = if (ThemeConfig.topBarAutoHide && state.hidden) 1f else 0f,
+        label = "topBarAutoHide",
+    )
+    val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val floor = minOf(statusBarHeight, placeable.height)
+        val height = placeable.height - ((placeable.height - floor) * fraction).roundToInt()
+        layout(placeable.width, height) {
+            placeable.placeRelativeWithLayer(0, height - placeable.height) { alpha = 1f - fraction }
+        }
+    }
+}
+
+@Composable
+fun homeTitle(): String = ThemeConfig.homeTitle.ifBlank { stringResource(R.string.app_name) }
+
+/** A compact bar never collapses, so it needs the pinned behavior. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberMainScrollBehavior(state: TopAppBarState): TopAppBarScrollBehavior =
+    if (ThemeConfig.topBarCompact) {
+        TopAppBarDefaults.pinnedScrollBehavior(state)
+    } else {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state)
+    }
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun AdaptiveTopAppBar(
+    title: @Composable () -> Unit,
+    colors: TopAppBarColors,
+    windowInsets: WindowInsets,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+    compact: Boolean = ThemeConfig.topBarCompact,
+) {
+    if (compact) {
+        TopAppBar(
+            title = title,
+            modifier = modifier,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            windowInsets = windowInsets,
+            colors = colors,
+            scrollBehavior = scrollBehavior,
+        )
+    } else {
+        LargeFlexibleTopAppBar(
+            title = title,
+            modifier = modifier,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            windowInsets = windowInsets,
+            colors = colors,
+            scrollBehavior = scrollBehavior,
+        )
+    }
+}

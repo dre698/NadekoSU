@@ -124,6 +124,10 @@ object ThemeConfig {
     var preventBackgroundRefresh by mutableStateOf(false)
     var isHighContrastMode by mutableStateOf(false)
     var isEnableBlur by mutableStateOf(false)
+    var topBarCompact by mutableStateOf(false)
+    var topBarAutoHide by mutableStateOf(false)
+    var topBarAlpha by mutableFloatStateOf(1f)
+    var homeTitle by mutableStateOf("")
     var isEnableBlurExp by mutableStateOf(false)
     var isEnableLiquidGlass by mutableStateOf(false)
     var uiStyle by mutableStateOf(UiStyle.DEFAULT)
@@ -291,6 +295,26 @@ object BackgroundManager {
         context.appPreferences.putFloat("background_dim", dim)
     }
 
+    fun saveTopBarCompact(context: Context, enable: Boolean) {
+        ThemeConfig.topBarCompact = enable
+        context.appPreferences.putBoolean("top_bar_compact", enable)
+    }
+
+    fun saveTopBarAutoHide(context: Context, enable: Boolean) {
+        ThemeConfig.topBarAutoHide = enable
+        context.appPreferences.putBoolean("top_bar_auto_hide", enable)
+    }
+
+    fun saveTopBarAlpha(context: Context, alpha: Float) {
+        ThemeConfig.topBarAlpha = alpha
+        context.appPreferences.putFloat("top_bar_alpha", alpha)
+    }
+
+    fun saveHomeTitle(context: Context, title: String) {
+        ThemeConfig.homeTitle = title
+        context.appPreferences.putString("home_title", title)
+    }
+
     fun saveEnableBlur(context: Context, enable: Boolean) {
         ThemeConfig.isEnableBlur = enable
         context.appPreferences.putBoolean("enable_blur", enable)
@@ -376,6 +400,10 @@ object BackgroundManager {
 
         ThemeConfig.backgroundDim = prefs.getFloat("background_dim", 0f).coerceIn(0f, 1f)
         ThemeConfig.isEnableBlur = prefs.getBoolean("enable_blur", false)
+        ThemeConfig.topBarCompact = prefs.getBoolean("top_bar_compact", false)
+        ThemeConfig.topBarAutoHide = prefs.getBoolean("top_bar_auto_hide", false)
+        ThemeConfig.topBarAlpha = prefs.getFloat("top_bar_alpha", 1f)
+        ThemeConfig.homeTitle = prefs.getString("home_title", "") ?: ""
         ThemeConfig.isEnableBlurExp = prefs.getBoolean("enable_blur_exp", false)
         ThemeConfig.uiStyle = UiStyle.fromValue(prefs.getString(UiStyle.PREF_KEY, null))
         ThemeConfig.miuixMonet = prefs.getBoolean("miuix_monet", false)

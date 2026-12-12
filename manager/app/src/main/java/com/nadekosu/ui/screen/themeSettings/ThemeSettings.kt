@@ -1,5 +1,11 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import androidx.compose.material.icons.twotone.UnfoldLess
+import androidx.compose.material.icons.twotone.VerticalAlignTop
+import androidx.compose.material.icons.twotone.Title
+import com.nadekosu.ui.component.homeTitle
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import com.nadekosu.data.UiStyle
 import com.nadekosu.ui.util.ThemePackageStorage
 import com.nadekosu.ui.util.ThemePackageApplier
@@ -995,6 +1001,75 @@ private fun TopBarSettings() {
                         BackgroundManager.saveEnableBlurExp(context, false)
                 }
             )
+        }
+        item { _ ->
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.UnfoldLess,
+                title = stringResource(R.string.top_bar_compact),
+                checked = ThemeConfig.topBarCompact,
+                onCheckedChange = { BackgroundManager.saveTopBarCompact(context, it) }
+            )
+        }
+        item { _ ->
+            SettingsSwitchWidget(
+                icon = Icons.TwoTone.VerticalAlignTop,
+                title = stringResource(R.string.top_bar_auto_hide),
+                checked = ThemeConfig.topBarAutoHide,
+                onCheckedChange = { BackgroundManager.saveTopBarAutoHide(context, it) }
+            )
+        }
+        item { shape ->
+            Surface(
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceBright.copy(CardConfig.cardAlpha)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(
+                        stringResource(R.string.top_bar_opacity) +
+                            ": ${(ThemeConfig.topBarAlpha * 100).toInt()}%"
+                    )
+                    Slider(
+                        value = ThemeConfig.topBarAlpha,
+                        onValueChange = { BackgroundManager.saveTopBarAlpha(context, it) },
+                        valueRange = 0f..1f
+                    )
+                }
+            }
+        }
+        item { _ ->
+            var showTitleDialog by remember { mutableStateOf(false) }
+            SettingsJumpPageWidget(
+                icon = Icons.TwoTone.Title,
+                title = stringResource(R.string.top_bar_home_title),
+                description = homeTitle(),
+                onClick = { _ -> showTitleDialog = true }
+            )
+            if (showTitleDialog) {
+                var draft by remember { mutableStateOf(ThemeConfig.homeTitle) }
+                AlertDialog(
+                    onDismissRequest = { showTitleDialog = false },
+                    title = { Text(stringResource(R.string.top_bar_home_title)) },
+                    text = {
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = { draft = it.take(32) },
+                            placeholder = { Text(stringResource(R.string.app_name)) },
+                            singleLine = true
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            BackgroundManager.saveHomeTitle(context, draft.trim())
+                            showTitleDialog = false
+                        }) { Text(stringResource(android.R.string.ok)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showTitleDialog = false }) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    }
+                )
+            }
         }
     }
 }

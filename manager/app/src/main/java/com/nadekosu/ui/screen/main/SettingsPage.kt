@@ -1,5 +1,9 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.AdaptiveTopAppBar
+import com.nadekosu.ui.component.rememberMainScrollBehavior
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
 import com.nadekosu.ui.theme.BackgroundManager
 import com.nadekosu.ui.screen.themeSettings.util.restartActivity
 import com.nadekosu.ui.screen.themeSettings.component.LanguageSelectionDialog
@@ -139,7 +143,7 @@ private val SPACING_LARGE = 16.dp
 @Composable
 private fun MaterialSettingsPage(bottomPadding: Dp) {
     val navigator = LocalNavigator.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberMainScrollBehavior(rememberTopAppBarState())
     val snackBarHost = LocalSnackbarHost.current
     val context = LocalContext.current
     val settingsViewModel = viewModel<SettingsViewModel>(viewModelStoreOwner = ksuApp)
@@ -150,9 +154,14 @@ private fun MaterialSettingsPage(bottomPadding: Dp) {
         if (isCurrentPage) settingsViewModel.loadFeatureSettings(context)
     }
 
+    val autoHide = rememberTopBarAutoHide()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            TopBar(scrollBehavior = scrollBehavior)
+            Box(Modifier.topBarAutoHide(autoHide)) {
+                TopBar(scrollBehavior = scrollBehavior)
+            }
         },
         snackbarHost = {
             SwipeableSnackbarHost(
@@ -891,7 +900,7 @@ fun rememberUninstallDialog(onSelected: (UninstallType) -> Unit): DialogHandle {
 private fun TopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    LargeFlexibleTopAppBar(
+    AdaptiveTopAppBar(
         modifier = Modifier.blurEffect(
         ),
         title = {
@@ -902,12 +911,12 @@ private fun TopBar(
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha),
+                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha * ThemeConfig.topBarAlpha),
             scrolledContainerColor =
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha)
+                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha * ThemeConfig.topBarAlpha)
         ),
         windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
         scrollBehavior = scrollBehavior

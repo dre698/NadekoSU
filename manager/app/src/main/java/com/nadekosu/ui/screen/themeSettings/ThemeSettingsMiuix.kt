@@ -1,5 +1,12 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import androidx.compose.material.icons.rounded.UnfoldLess
+import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.Title
+import com.nadekosu.ui.component.homeTitle
+import com.nadekosu.ui.component.miuix.MiuixDialogButtons
+import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import com.nadekosu.ui.screen.themeSettings.component.MiniPhonePreview
@@ -805,6 +812,65 @@ private fun MiuixTopBarCategory() {
                 },
             )
         }
+        SwitchPreference(
+            title = stringResource(R.string.top_bar_compact),
+            startAction = { PrefIcon(Icons.Rounded.UnfoldLess) },
+            checked = ThemeConfig.topBarCompact,
+            onCheckedChange = { BackgroundManager.saveTopBarCompact(context, it) },
+        )
+        SwitchPreference(
+            title = stringResource(R.string.top_bar_auto_hide),
+            startAction = { PrefIcon(Icons.Rounded.VerticalAlignTop) },
+            checked = ThemeConfig.topBarAutoHide,
+            onCheckedChange = { BackgroundManager.saveTopBarAutoHide(context, it) },
+        )
+        BasicComponent(
+            title = stringResource(R.string.top_bar_opacity),
+            startAction = { PrefIcon(Icons.Rounded.Opacity) },
+            endActions = {
+                Text(
+                    text = "${(ThemeConfig.topBarAlpha * 100).toInt()}%",
+                    color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                )
+            },
+            bottomAction = {
+                Slider(
+                    value = ThemeConfig.topBarAlpha,
+                    onValueChange = { BackgroundManager.saveTopBarAlpha(context, it) },
+                    valueRange = 0f..1f,
+                )
+            },
+        )
+        var showTitleDialog by remember { mutableStateOf(false) }
+        ArrowPreference(
+            title = stringResource(R.string.top_bar_home_title),
+            summary = homeTitle(),
+            startAction = { PrefIcon(Icons.Rounded.Title) },
+            onClick = { showTitleDialog = true },
+        )
+        var draft by remember(showTitleDialog) { mutableStateOf(ThemeConfig.homeTitle) }
+        WindowDialog(
+            show = showTitleDialog,
+            title = stringResource(R.string.top_bar_home_title),
+            onDismissRequest = { showTitleDialog = false },
+            content = {
+                Column {
+                    TextField(
+                        value = draft,
+                        onValueChange = { draft = it.take(32) },
+                        label = stringResource(R.string.app_name),
+                        singleLine = true,
+                    )
+                    MiuixDialogButtons(
+                        onDismiss = { showTitleDialog = false },
+                        onConfirm = {
+                            BackgroundManager.saveHomeTitle(context, draft.trim())
+                            showTitleDialog = false
+                        },
+                    )
+                }
+            },
+        )
     }
 }
 

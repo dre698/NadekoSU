@@ -1,5 +1,8 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.rememberMainScrollBehavior
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -127,7 +130,7 @@ private fun MaterialSuperUserPage(bottomPadding: Dp) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
+    val scrollBehavior = rememberMainScrollBehavior(topAppBarState)
     val listState = rememberLazyListState()
     val snackBarHostState = LocalSnackbarHost.current
 
@@ -155,9 +158,14 @@ private fun MaterialSuperUserPage(bottomPadding: Dp) {
         )
     }
 
+    val autoHide = rememberTopBarAutoHide()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
+          Box(Modifier.topBarAutoHide(autoHide)) {
             SearchAppBar(
+                compact = ThemeConfig.topBarCompact,
                 title = stringResource(R.string.superuser),
                 searchText = uiState.search,
                 onSearchTextChange = viewModel::updateSearch,
@@ -182,6 +190,7 @@ private fun MaterialSuperUserPage(bottomPadding: Dp) {
                 scrollBehavior = scrollBehavior,
                 searchBarPlaceHolderText = stringResource(R.string.search_apps),
             )
+          }
         },
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,

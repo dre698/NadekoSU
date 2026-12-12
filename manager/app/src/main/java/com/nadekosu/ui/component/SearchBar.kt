@@ -211,6 +211,7 @@ fun SearchAppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     searchBarPlaceHolderText: String,
     haze: Boolean = true,
+    compact: Boolean = false,
 ) {
     val textFieldState = rememberTextFieldState(initialText = searchText)
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -226,7 +227,7 @@ fun SearchAppBar(
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha)
+                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha * ThemeConfig.topBarAlpha)
             )
             .then(
                 if (haze) {
@@ -235,7 +236,8 @@ fun SearchAppBar(
                 } else Modifier
             )
     ) {
-        LargeFlexibleTopAppBar(
+        AdaptiveTopAppBar(
+            compact = compact,
             scrollBehavior = scrollBehavior,
             title = {
                 Text(
@@ -259,10 +261,10 @@ fun SearchAppBar(
             windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor =
-                    if (ThemeConfig.backgroundImageLoaded) Color.Transparent
+                    if (ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
                     else MaterialTheme.colorScheme.surfaceContainer,
                 scrolledContainerColor =
-                    if (ThemeConfig.backgroundImageLoaded) Color.Transparent
+                    if (ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
                     else MaterialTheme.colorScheme.surfaceContainer,
             ),
         )

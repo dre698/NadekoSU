@@ -1,5 +1,8 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.rememberMainScrollBehavior
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
 import android.annotation.SuppressLint
 import android.app.Activity.CLIPBOARD_SERVICE
 import android.app.Activity.RESULT_OK
@@ -380,11 +383,16 @@ fun ModulePage(bottomPadding: Dp) {
     }
 
     val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
+    val scrollBehavior = rememberMainScrollBehavior(topAppBarState)
+
+    val autoHide = rememberTopBarAutoHide()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
+          Box(Modifier.topBarAutoHide(autoHide)) {
             SearchAppBar(
+                compact = ThemeConfig.topBarCompact,
                 title = stringResource(R.string.module),
                 searchText = uiState.search,
                 onSearchTextChange = viewModel::updateSearch,
@@ -413,6 +421,7 @@ fun ModulePage(bottomPadding: Dp) {
                 scrollBehavior = scrollBehavior,
                 searchBarPlaceHolderText = stringResource(R.string.search_modules),
             )
+          }
         },
         floatingActionButton = {
             if (hideInstallButton) return@Scaffold

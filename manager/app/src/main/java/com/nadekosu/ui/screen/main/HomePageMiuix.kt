@@ -1,5 +1,9 @@
 package com.nadekosu.ui.screen.main
 
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
+import com.nadekosu.ui.component.homeTitle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -181,27 +185,55 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
     remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
     val dynamicFile = if (dashboard) HomeDynamicBackgroundStorage.file else null
 
+    val autoHide = rememberTopBarAutoHide()
+    val barColor = if (hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha)
+
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            TopAppBar(
-                color = if (hasBackground) Color.Transparent else surface,
-                title = stringResource(R.string.app_name),
-                actions = {
-                    if (uiState.isCoreDataLoaded) {
-                        if (uiState.systemInfo.susfsVersionSupported) {
-                            IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Tune,
-                                    contentDescription = stringResource(R.string.susfs_config_setting_title),
-                                    tint = MiuixTheme.colorScheme.onBackground,
-                                )
+            Box(Modifier.topBarAutoHide(autoHide)) {
+                if (ThemeConfig.topBarCompact) {
+                    SmallTopAppBar(
+                        color = barColor,
+                        title = homeTitle(),
+                        actions = {
+                            if (uiState.isCoreDataLoaded) {
+                                if (uiState.systemInfo.susfsVersionSupported) {
+                                    IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Tune,
+                                            contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                            tint = MiuixTheme.colorScheme.onBackground,
+                                        )
+                                    }
+                                }
+                                KsuIsValid { MiuixRebootAction() }
                             }
-                        }
-                        KsuIsValid { MiuixRebootAction() }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+                        },
+                        scrollBehavior = scrollBehavior,
+                    )
+                } else {
+                    TopAppBar(
+                        color = barColor,
+                        title = homeTitle(),
+                        actions = {
+                            if (uiState.isCoreDataLoaded) {
+                                if (uiState.systemInfo.susfsVersionSupported) {
+                                    IconButton(onClick = { navigator.push(Route.SuSFSConfig) }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Tune,
+                                            contentDescription = stringResource(R.string.susfs_config_setting_title),
+                                            tint = MiuixTheme.colorScheme.onBackground,
+                                        )
+                                    }
+                                }
+                                KsuIsValid { MiuixRebootAction() }
+                            }
+                        },
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
+            }
         },
         snackbarHost = {
             SwipeableSnackbarHost(

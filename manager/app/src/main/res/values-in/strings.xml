@@ -786,4 +786,8 @@ Diaktifkan: Aktifkan pemalsuan sus tcontext dari \'su\' dengan \'u:r:priv_app:s0
     <string name="settings_pager_gesture_ios_like">Gaya iOS</string>
     <string name="settings_soft_reboot">Restart lunak, bukan reboot penuh</string>
     <string name="settings_soft_reboot_summary">Gunakan restart lunak alih-alih reboot penuh saat memasang, memperbarui, atau mengaktifkan/menonaktifkan module.</string>
+    <string name="top_bar_compact">Judul compact</string>
+    <string name="top_bar_auto_hide">Sembunyikan saat scroll</string>
+    <string name="top_bar_opacity">Opasitas top bar</string>
+    <string name="top_bar_home_title">Judul halaman Home</string>
 </resources>

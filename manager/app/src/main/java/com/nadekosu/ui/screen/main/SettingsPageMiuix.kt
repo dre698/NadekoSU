@@ -1,5 +1,8 @@
 package com.nadekosu.ui.screen.main
 
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
 import com.nadekosu.ui.component.miuix.MiuixSnackbar
 import com.nadekosu.data.UiStyle
 import com.nadekosu.ui.theme.BackgroundManager
@@ -191,13 +194,27 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
     val hasBackground = ThemeConfig.customBackgroundUri != null
     val surface = MiuixTheme.colorScheme.surface
 
+    val autoHide = rememberTopBarAutoHide()
+    val barColor = if (hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha)
+
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            TopAppBar(
-                color = if (hasBackground) Color.Transparent else surface,
-                title = stringResource(R.string.settings),
-                scrollBehavior = scrollBehavior,
-            )
+            Box(Modifier.topBarAutoHide(autoHide)) {
+                if (ThemeConfig.topBarCompact) {
+                    SmallTopAppBar(
+                        color = barColor,
+                        title = stringResource(R.string.settings),
+                        scrollBehavior = scrollBehavior,
+                    )
+                } else {
+                    TopAppBar(
+                        color = barColor,
+                        title = stringResource(R.string.settings),
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
+            }
         },
         snackbarHost = {
             SwipeableSnackbarHost(

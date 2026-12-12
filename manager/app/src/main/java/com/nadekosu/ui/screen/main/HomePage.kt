@@ -1,5 +1,11 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.AdaptiveTopAppBar
+import com.nadekosu.ui.component.rememberMainScrollBehavior
+import androidx.compose.foundation.layout.Box
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
+import com.nadekosu.ui.component.homeTitle
 import com.nadekosu.data.UiStyle
 import android.content.Context
 import android.content.Intent
@@ -158,18 +164,23 @@ private fun MaterialHomePage(
 
     val pullRefreshState = rememberPullToRefreshState()
     val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
+    val scrollBehavior = rememberMainScrollBehavior(topAppBarState)
     val scrollState = rememberScrollState()
     val navigator = LocalNavigator.current
     val loadingDialog = rememberLoadingDialog()
     val scope = rememberCoroutineScope()
 
+    val autoHide = rememberTopBarAutoHide()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            TopBar(
-                uiState = uiState,
-                scrollBehavior = scrollBehavior,
-            )
+            Box(Modifier.topBarAutoHide(autoHide)) {
+                TopBar(
+                    uiState = uiState,
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -515,11 +526,11 @@ private fun TopBar(
 ) {
     val navigator = LocalNavigator.current
 
-    LargeFlexibleTopAppBar(
+    AdaptiveTopAppBar(
         modifier = Modifier.blurEffect(),
         title = {
             Text(
-                text = stringResource(R.string.app_name)
+                text = homeTitle()
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -527,12 +538,12 @@ private fun TopBar(
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha),
+                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha * ThemeConfig.topBarAlpha),
             scrolledContainerColor =
                 if (ThemeConfig.isEnableBlur)
                     Color.Transparent
                 else
-                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha),
+                    MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha * ThemeConfig.topBarAlpha),
         ),
         actions = {
             if (uiState.isCoreDataLoaded) {

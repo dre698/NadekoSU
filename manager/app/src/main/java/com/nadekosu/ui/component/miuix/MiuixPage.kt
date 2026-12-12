@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component.miuix
 
+import com.nadekosu.ui.component.rememberTopBarAutoHide
+import com.nadekosu.ui.component.topBarAutoHide
 import androidx.compose.foundation.background
 import androidx.compose.material3.SnackbarData
 import androidx.compose.foundation.layout.Row
@@ -217,14 +219,17 @@ fun MiuixPageScaffold(
         val navigation: @Composable () -> Unit = navigationIcon ?: {
             if (showBack) MiuixBackButton(onBack)
         }
+        val autoHide = rememberTopBarAutoHide()
+        val barColor = color.copy(alpha = color.alpha * ThemeConfig.topBarAlpha)
         Scaffold(
-            modifier = modifier,
+            modifier = modifier.nestedScroll(autoHide),
             topBar = {
-                if (smallTitle) {
+              Box(Modifier.topBarAutoHide(autoHide)) {
+                if (smallTitle || ThemeConfig.topBarCompact) {
                     SmallTopAppBar(
                         title = title,
                         subtitle = subtitle,
-                        color = color,
+                        color = barColor,
                         navigationIcon = navigation,
                         actions = actions,
                         scrollBehavior = scrollBehavior,
@@ -233,12 +238,13 @@ fun MiuixPageScaffold(
                     TopAppBar(
                         title = title,
                         subtitle = subtitle,
-                        color = color,
+                        color = barColor,
                         navigationIcon = navigation,
                         actions = actions,
                         scrollBehavior = scrollBehavior,
                     )
                 }
+              }
             },
             bottomBar = bottomBar,
             floatingActionButton = floatingActionButton,

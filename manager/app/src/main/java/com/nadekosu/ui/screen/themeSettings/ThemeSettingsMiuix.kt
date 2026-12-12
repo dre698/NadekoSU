@@ -85,9 +85,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.icons.twotone.Animation
-import androidx.compose.material.icons.twotone.SwapHoriz
-import androidx.compose.material.icons.twotone.Translate
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.runtime.rememberCoroutineScope
 import com.nadekosu.ui.component.ConfirmResult
 import com.nadekosu.ui.component.rememberConfirmDialog

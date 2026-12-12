@@ -61,6 +61,79 @@ fun ThemeSettingsDialogs(
     }
 }
 
+/** Locale tag to display name for every bundled translation, "system" first. */
+@Composable
+internal fun rememberLanguageOptions(): List<Pair<String, String>> {
+    val context = LocalContext.current
+    val languageUseSystemDefault = stringResource(R.string.language_system_default)
+    val systemLanguage = stringResource(R.string.settings_language)
+
+    val supportedLocales = remember {
+        val locales = mutableListOf<java.util.Locale>()
+        locales.add(java.util.Locale.ROOT)
+
+        val resourceDirs = listOf(
+            "ar", "bg", "de", "fa", "fr", "hu", "in", "it",
+            "ja", "ko", "pl", "pt-rBR", "ru", "th", "tr",
+            "uk", "vi", "zh-rCN", "zh-rTW"
+        )
+
+        resourceDirs.forEach { dir ->
+            try {
+                val locale = when {
+                    dir.contains("-r") -> {
+                        val parts = dir.split("-r")
+                        java.util.Locale.Builder()
+                            .setLanguage(parts[0])
+                            .setRegion(parts[1])
+                            .build()
+                    }
+
+                    else -> java.util.Locale.Builder()
+                        .setLanguage(dir)
+                        .build()
+                }
+
+                val config = android.content.res.Configuration()
+                config.setLocale(locale)
+                val localizedContext = context.createConfigurationContext(config)
+                val testString = localizedContext.getString(R.string.settings_language)
+
+                if (testString != systemLanguage || locale.language == "en") {
+                    locales.add(locale)
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        val sortedLocales = locales.drop(1).sortedBy { it.getDisplayName(it) }
+        mutableListOf<java.util.Locale>().apply {
+            add(locales.first())
+            addAll(sortedLocales)
+        }
+    }
+
+    val allOptions = supportedLocales.map { locale ->
+        val tag = if (locale == java.util.Locale.ROOT) {
+            "system"
+        } else if (locale.country.isEmpty()) {
+            locale.language
+        } else {
+            "${locale.language}_${locale.country}"
+        }
+
+        val displayName = if (locale == java.util.Locale.ROOT) {
+            languageUseSystemDefault
+        } else {
+            locale.getDisplayName(locale)
+        }
+
+        tag to displayName
+    }
+
+    return allOptions
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSelectionDialog(
@@ -68,76 +141,13 @@ fun LanguageSelectionDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val languageUseSystemDefault = stringResource(R.string.language_system_default)
-    val systemLanguage = stringResource(R.string.settings_language)
     val prefs = context.appPreferences
 
     if (useSystemLanguageSettings) {
         launchSystemLanguageSettings(context)
         onDismiss()
     } else {
-        val supportedLocales = remember {
-            val locales = mutableListOf<java.util.Locale>()
-            locales.add(java.util.Locale.ROOT)
-
-            val resourceDirs = listOf(
-                "ar", "bg", "de", "fa", "fr", "hu", "in", "it",
-                "ja", "ko", "pl", "pt-rBR", "ru", "th", "tr",
-                "uk", "vi", "zh-rCN", "zh-rTW"
-            )
-
-            resourceDirs.forEach { dir ->
-                try {
-                    val locale = when {
-                        dir.contains("-r") -> {
-                            val parts = dir.split("-r")
-                            java.util.Locale.Builder()
-                                .setLanguage(parts[0])
-                                .setRegion(parts[1])
-                                .build()
-                        }
-
-                        else -> java.util.Locale.Builder()
-                            .setLanguage(dir)
-                            .build()
-                    }
-
-                    val config = android.content.res.Configuration()
-                    config.setLocale(locale)
-                    val localizedContext = context.createConfigurationContext(config)
-                    val testString = localizedContext.getString(R.string.settings_language)
-
-                    if (testString != systemLanguage || locale.language == "en") {
-                        locales.add(locale)
-                    }
-                } catch (_: Exception) {
-                }
-            }
-
-            val sortedLocales = locales.drop(1).sortedBy { it.getDisplayName(it) }
-            mutableListOf<java.util.Locale>().apply {
-                add(locales.first())
-                addAll(sortedLocales)
-            }
-        }
-
-        val allOptions = supportedLocales.map { locale ->
-            val tag = if (locale == java.util.Locale.ROOT) {
-                "system"
-            } else if (locale.country.isEmpty()) {
-                locale.language
-            } else {
-                "${locale.language}_${locale.country}"
-            }
-
-            val displayName = if (locale == java.util.Locale.ROOT) {
-                languageUseSystemDefault
-            } else {
-                locale.getDisplayName(locale)
-            }
-
-            tag to displayName
-        }
+        val allOptions = rememberLanguageOptions()
 
         val currentLocale = prefs.getString("app_locale", "system") ?: "system"
         var selectedIndex by remember {

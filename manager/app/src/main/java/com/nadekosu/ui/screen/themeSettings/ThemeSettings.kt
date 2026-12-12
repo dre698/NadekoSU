@@ -207,128 +207,7 @@ private fun MaterialThemeSettingsScreen() {
     val moduleViewModel = viewModel<ModuleViewModel>(viewModelStoreOwner = ksuApp)
     val moduleUiState by moduleViewModel.uiState.collectAsStateWithLifecycle()
 
-    // Image selection and cropping
-    var pendingBackgroundImageUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingExternalCropOutputUri by remember { mutableStateOf<Uri?>(null) }
-    var showCropMethodDialog by remember { mutableStateOf(false) }
-
-    val externalCropUnavailable = stringResource(R.string.background_external_crop_unavailable)
-    val backgroundCropFailed = stringResource(R.string.background_crop_failed)
-
-    val uCropLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.let { data ->
-                UCrop.getOutput(data)?.let {
-                    settingsViewModel.handleCustomBackground(context, it)
-                }
-            }
-        } else if (result.resultCode == UCrop.RESULT_ERROR) {
-            Toast.makeText(
-                context,
-                backgroundCropFailed,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
-    val externalCropLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val outputUri = pendingExternalCropOutputUri ?: result.data?.data
-            outputUri?.let {
-                settingsViewModel.handleCustomBackground(context, it)
-            }
-        }
-        pendingExternalCropOutputUri = null
-    }
-
-    val launchInAppCrop = { sourceUri: Uri ->
-        val outputUri = createBackgroundCropOutputUri(context, "background_crop_ucrop")
-        val (screenWidth, screenHeight) = context.backgroundCropSize()
-        val intent = Intent(context, BackgroundCropActivity::class.java).apply {
-            putExtra(UCrop.EXTRA_INPUT_URI, sourceUri)
-            putExtra(UCrop.EXTRA_OUTPUT_URI, outputUri)
-            putExtra(UCrop.EXTRA_ASPECT_RATIO_X, screenWidth.toFloat())
-            putExtra(UCrop.EXTRA_ASPECT_RATIO_Y, screenHeight.toFloat())
-            putExtra(UCrop.EXTRA_MAX_SIZE_X, screenWidth)
-            putExtra(UCrop.EXTRA_MAX_SIZE_Y, screenHeight)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        }
-
-        uCropLauncher.launch(intent)
-    }
-
-    val launchExternalCrop = { sourceUri: Uri ->
-        val uri = createBackgroundCropOutputUri(context, "background_crop_external")
-        context.contentResolver.openInputStream(sourceUri)?.use { inputStream ->
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                inputStream.copyTo(outputStream)
-            }
-        }
-
-        val (screenWidth, screenHeight) = context.backgroundCropSize()
-        val intent = Intent("com.android.camera.action.CROP").apply {
-            setDataAndType(uri, "image/*")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            putExtra("crop", "true")
-            putExtra("aspectX", screenWidth)
-            putExtra("aspectY", screenHeight)
-            putExtra("outputX", screenWidth)
-            putExtra("outputY", screenHeight)
-            putExtra("return-data", false)
-            putExtra(MediaStore.EXTRA_OUTPUT, uri)
-        }
-
-        try {
-            pendingExternalCropOutputUri = uri
-            externalCropLauncher.launch(intent)
-        } catch (t: Throwable) {
-            Log.e("ThemeSettings", "External Crop failed, fallback to in-app crop", t)
-            pendingExternalCropOutputUri = null
-            Toast.makeText(
-                context,
-                externalCropUnavailable,
-                Toast.LENGTH_SHORT
-            ).show()
-            launchInAppCrop(sourceUri)
-        }
-    }
-
-    val pickImageLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            pendingBackgroundImageUri = it
-            showCropMethodDialog = true
-        }
-    }
-
-    SettingsChooseDialog(
-        show = showCropMethodDialog,
-        title = stringResource(R.string.background_crop_method_title),
-        items = listOf(
-            stringResource(R.string.background_crop_method_in_app),
-            stringResource(R.string.background_crop_method_external)
-        ),
-        selectedIndex = 0,
-        onDismiss = {
-            showCropMethodDialog = false
-            pendingBackgroundImageUri = null
-        },
-        onSelectedIndexChange = { index ->
-            pendingBackgroundImageUri?.let { sourceUri ->
-                when (index) {
-                    0 -> launchInAppCrop(sourceUri)
-                    1 -> launchExternalCrop(sourceUri)
-                }
-            }
-        }
-    )
+    val pickImageLauncher = rememberBackgroundPicker(settingsViewModel)
 
     // 初始化设置
     LaunchedEffect(Unit) {
@@ -507,6 +386,150 @@ internal fun PaletteStyle.displayName(): String = when (this) {
 internal fun ColorSpec.SpecVersion.displayName(): String = when (this) {
     ColorSpec.SpecVersion.SPEC_2021 -> "Spec 2021"
     ColorSpec.SpecVersion.SPEC_2025 -> "Spec 2025"
+}
+
+/** Pick an image, ask how to crop it, then apply it as the background. Used by both UI styles. */
+@Composable
+internal fun rememberBackgroundPicker(
+    settingsViewModel: SettingsViewModel
+): ManagedActivityResultLauncher<String, Uri?> {
+    val context = LocalContext.current
+
+    // Image selection and cropping
+    var pendingBackgroundImageUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingExternalCropOutputUri by remember { mutableStateOf<Uri?>(null) }
+    var showCropMethodDialog by remember { mutableStateOf(false) }
+
+    val externalCropUnavailable = stringResource(R.string.background_external_crop_unavailable)
+    val backgroundCropFailed = stringResource(R.string.background_crop_failed)
+
+    val uCropLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let { data ->
+                UCrop.getOutput(data)?.let {
+                    settingsViewModel.handleCustomBackground(context, it)
+                }
+            }
+        } else if (result.resultCode == UCrop.RESULT_ERROR) {
+            Toast.makeText(
+                context,
+                backgroundCropFailed,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val externalCropLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val outputUri = pendingExternalCropOutputUri ?: result.data?.data
+            outputUri?.let {
+                settingsViewModel.handleCustomBackground(context, it)
+            }
+        }
+        pendingExternalCropOutputUri = null
+    }
+
+    val launchInAppCrop = { sourceUri: Uri ->
+        val outputUri = createBackgroundCropOutputUri(context, "background_crop_ucrop")
+        val (screenWidth, screenHeight) = context.backgroundCropSize()
+        val intent = Intent(context, BackgroundCropActivity::class.java).apply {
+            putExtra(UCrop.EXTRA_INPUT_URI, sourceUri)
+            putExtra(UCrop.EXTRA_OUTPUT_URI, outputUri)
+            putExtra(UCrop.EXTRA_ASPECT_RATIO_X, screenWidth.toFloat())
+            putExtra(UCrop.EXTRA_ASPECT_RATIO_Y, screenHeight.toFloat())
+            putExtra(UCrop.EXTRA_MAX_SIZE_X, screenWidth)
+            putExtra(UCrop.EXTRA_MAX_SIZE_Y, screenHeight)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+
+        uCropLauncher.launch(intent)
+    }
+
+    val launchExternalCrop = { sourceUri: Uri ->
+        val uri = createBackgroundCropOutputUri(context, "background_crop_external")
+        context.contentResolver.openInputStream(sourceUri)?.use { inputStream ->
+            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                inputStream.copyTo(outputStream)
+            }
+        }
+
+        val (screenWidth, screenHeight) = context.backgroundCropSize()
+        val intent = Intent("com.android.camera.action.CROP").apply {
+            setDataAndType(uri, "image/*")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            putExtra("crop", "true")
+            putExtra("aspectX", screenWidth)
+            putExtra("aspectY", screenHeight)
+            putExtra("outputX", screenWidth)
+            putExtra("outputY", screenHeight)
+            putExtra("return-data", false)
+            putExtra(MediaStore.EXTRA_OUTPUT, uri)
+        }
+
+        try {
+            pendingExternalCropOutputUri = uri
+            externalCropLauncher.launch(intent)
+        } catch (t: Throwable) {
+            Log.e("ThemeSettings", "External Crop failed, fallback to in-app crop", t)
+            pendingExternalCropOutputUri = null
+            Toast.makeText(
+                context,
+                externalCropUnavailable,
+                Toast.LENGTH_SHORT
+            ).show()
+            launchInAppCrop(sourceUri)
+        }
+    }
+
+    val pickImageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            pendingBackgroundImageUri = it
+            showCropMethodDialog = true
+        }
+    }
+
+    val methodTitle = stringResource(R.string.background_crop_method_title)
+    val methods = listOf(
+        stringResource(R.string.background_crop_method_in_app),
+        stringResource(R.string.background_crop_method_external)
+    )
+    val onDismissMethod = {
+        showCropMethodDialog = false
+        pendingBackgroundImageUri = null
+    }
+    val onSelectMethod = { index: Int ->
+        pendingBackgroundImageUri?.let { sourceUri ->
+            when (index) {
+                0 -> launchInAppCrop(sourceUri)
+                1 -> launchExternalCrop(sourceUri)
+            }
+        }
+        Unit
+    }
+
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
+        MiuixCropMethodDialog(showCropMethodDialog, methodTitle, methods, onDismissMethod, onSelectMethod)
+    } else {
+        SettingsChooseDialog(
+            show = showCropMethodDialog,
+            title = methodTitle,
+            items = methods,
+            selectedIndex = 0,
+            onDismiss = onDismissMethod,
+            onSelectedIndexChange = onSelectMethod
+        )
+    }
+
+    return pickImageLauncher
+
 }
 
 private fun Context.backgroundCropSize(): Pair<Int, Int> {

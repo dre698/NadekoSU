@@ -84,6 +84,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.icons.twotone.Animation
+import androidx.compose.material.icons.twotone.SwapHoriz
+import androidx.compose.material.icons.twotone.Translate
+import androidx.compose.runtime.rememberCoroutineScope
+import com.nadekosu.ui.component.ConfirmResult
+import com.nadekosu.ui.component.rememberConfirmDialog
+import com.nadekosu.ui.screen.themeSettings.component.rememberLanguageOptions
+import com.nadekosu.ui.screen.themeSettings.util.launchSystemLanguageSettings
+import com.nadekosu.ui.screen.themeSettings.util.restartActivity
+import com.nadekosu.ui.screen.themeSettings.util.useSystemLanguageSettings
+import com.nadekosu.data.appPreferences
+import com.nadekosu.ui.viewmodel.PredictiveBackAnimation
+import com.nadekosu.ui.viewmodel.PredictiveBackExitDirection
+import top.yukonga.miuix.kmp.window.WindowDialog
 import com.nadekosu.R
 import com.nadekosu.data.HomeLayoutStyle
 import com.nadekosu.data.UiStyle
@@ -163,11 +178,9 @@ private fun MiuixThemeSettingsContent() {
     val themePackage = rememberThemePackageActions(
         settingsState, homeUiState, settingsViewModel, homeViewModel
     )
-    val pickBackground = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) settingsViewModel.handleCustomBackground(context, uri)
-    }
+    val pickBackground = rememberBackgroundPicker(settingsViewModel)
+    val systemIsDark = isSystemInDarkTheme()
+    LaunchedEffect(Unit) { settingsViewModel.initialize(context, systemIsDark) }
 
     val hasBackground = ThemeConfig.customBackgroundUri != null
     remember(context) { HomeDynamicBackgroundStorage.ensureLoaded(context) }
@@ -274,7 +287,6 @@ private fun MiuixThemeSettingsContent() {
 
                         ThemeSettingsCategory.THEME -> MiuixThemeCategory(themePackage)
                     }
-                    MiuixMoreOptionsCard()
                 }
             }
         }
@@ -696,6 +708,8 @@ private fun MiuixIconTextCategory(state: SettingsUiState, viewModel: SettingsVie
             checked = state.useBuiltinMonoFont,
             onCheckedChange = { viewModel.handleBuiltinMonospaceFontChange(context, it) },
         )
+        MiuixLanguagePreference(state, viewModel)
+        MiuixDpiPreference(state, viewModel)
     }
 }
 
@@ -879,6 +893,40 @@ private fun MiuixGesturesCategory(state: SettingsUiState, viewModel: SettingsVie
             selectedIndex = state.pagerGestureMode.coerceIn(0, 2),
             onSelectedIndexChange = { viewModel.handlePagerGestureModeChange(context, it) },
         )
+        ChoicePreference(
+            title = stringResource(R.string.predictive_back_animation),
+            items = listOf(
+                stringResource(R.string.predictive_back_animation_none),
+                stringResource(R.string.predictive_back_animation_aosp),
+                stringResource(R.string.predictive_back_animation_miuix),
+                stringResource(R.string.predictive_back_animation_scale),
+                stringResource(R.string.predictive_back_animation_ksu_classic),
+            ),
+            startAction = { PrefIcon(Icons.Rounded.Animation) },
+            selectedIndex = state.predictiveBackAnimation.ordinal,
+            onSelectedIndexChange = { index ->
+                PredictiveBackAnimation.entries.getOrNull(index)
+                    ?.let { viewModel.setPredictiveBackAnimation(context, it) }
+            },
+        )
+        if (state.predictiveBackAnimation == PredictiveBackAnimation.Scale ||
+            state.predictiveBackAnimation == PredictiveBackAnimation.AOSP
+        ) {
+            ChoicePreference(
+                title = stringResource(R.string.predictive_back_exit_direction),
+                items = listOf(
+                    stringResource(R.string.predictive_back_exit_direction_follow_gesture),
+                    stringResource(R.string.predictive_back_exit_direction_always_right),
+                    stringResource(R.string.predictive_back_exit_direction_always_left),
+                ),
+                startAction = { PrefIcon(Icons.Rounded.SwapHoriz) },
+                selectedIndex = state.predictiveBackExitDirection.ordinal,
+                onSelectedIndexChange = { index ->
+                    PredictiveBackExitDirection.entries.getOrNull(index)
+                        ?.let { viewModel.setPredictiveBackExitDirection(context, it) }
+                },
+            )
+        }
     }
 }
 
@@ -983,16 +1031,120 @@ private fun MiuixThemeCategory(actions: ThemePackageActions) {
     }
 }
 
-/** Options that only exist in the Material page for now. */
 @Composable
-private fun MiuixMoreOptionsCard() {
+private fun MiuixLanguagePreference(state: SettingsUiState, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    SectionCard {
+    val title = stringResource(R.string.settings_language)
+    val current = state.currentAppLocale?.let { it.getDisplayName(it) }
+        ?: stringResource(R.string.language_system_default)
+
+    if (useSystemLanguageSettings) {
         ArrowPreference(
-            title = stringResource(R.string.miuix_more_options),
-            summary = stringResource(R.string.miuix_more_options_summary),
-            startAction = { PrefIcon(Icons.Rounded.Style) },
-            onClick = { BackgroundManager.saveUiStyle(context, UiStyle.MATERIAL) },
+            title = title,
+            summary = current,
+            startAction = { PrefIcon(Icons.Rounded.Translate) },
+            onClick = { launchSystemLanguageSettings(context) },
+        )
+    } else {
+        val options = rememberLanguageOptions()
+        val tag = context.appPreferences.getString("app_locale", "system") ?: "system"
+        ChoicePreference(
+            title = title,
+            items = options.map { it.second },
+            startAction = { PrefIcon(Icons.Rounded.Translate) },
+            selectedIndex = options.indexOfFirst { it.first == tag }.coerceAtLeast(0),
+            onSelectedIndexChange = { index ->
+                options.getOrNull(index)?.let {
+                    context.appPreferences.putString("app_locale", it.first)
+                    viewModel.refreshCurrentLocale(context)
+                    restartActivity(context)
+                }
+            },
         )
     }
+}
+
+@Composable
+private fun MiuixDpiPreference(state: SettingsUiState, viewModel: SettingsViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val confirmDialog = rememberConfirmDialog()
+    val confirmTitle = stringResource(R.string.dpi_confirm_title)
+    val confirmMessage =
+        stringResource(R.string.dpi_confirm_message, state.currentDpi, state.tempDpi)
+    val confirmText = stringResource(R.string.confirm)
+    val cancelText = stringResource(R.string.cancel)
+    val presets = state.dpiPresets.toList()
+
+    BasicComponent(
+        title = stringResource(R.string.app_dpi_title),
+        summary = stringResource(R.string.app_dpi_summary),
+        startAction = { PrefIcon(Icons.Rounded.FormatSize) },
+        endActions = {
+            Text(
+                text = "${viewModel.getDpiFriendlyName(context, state.tempDpi)}: ${state.tempDpi}",
+                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+            )
+        },
+        bottomAction = {
+            Slider(
+                value = state.tempDpi.toFloat().coerceIn(160f, 600f),
+                onValueChange = { viewModel.updateTempDpi(it.toInt()) },
+                valueRange = 160f..600f,
+            )
+        },
+    )
+    ChoicePreference(
+        title = stringResource(R.string.app_dpi_title),
+        items = presets.map { "${it.first} (${it.second})" } + stringResource(R.string.dpi_size_custom),
+        selectedIndex = presets.indexOfFirst { it.second == state.tempDpi }
+            .let { if (it < 0) presets.size else it },
+        onSelectedIndexChange = { index ->
+            presets.getOrNull(index)?.let { viewModel.updateTempDpi(it.second) }
+        },
+    )
+    if (state.tempDpi != state.currentDpi) {
+        ArrowPreference(
+            title = stringResource(R.string.dpi_apply_settings),
+            onClick = {
+                scope.launch {
+                    val result = confirmDialog.awaitConfirm(
+                        title = confirmTitle,
+                        content = confirmMessage,
+                        confirm = confirmText,
+                        dismiss = cancelText,
+                    )
+                    if (result == ConfirmResult.Confirmed) viewModel.handleDpiApply(context)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+internal fun MiuixCropMethodDialog(
+    show: Boolean,
+    title: String,
+    methods: List<String>,
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    WindowDialog(
+        show = show,
+        title = title,
+        onDismissRequest = onDismiss,
+        content = {
+            Column {
+                methods.forEachIndexed { index, method ->
+                    ArrowPreference(
+                        title = method,
+                        onClick = {
+                            onSelect(index)
+                            onDismiss()
+                        },
+                    )
+                }
+            }
+        },
+    )
 }

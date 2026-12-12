@@ -25,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nadekosu.ui.component.LocalInTopBar
+import com.nadekosu.ui.component.glassPill
+import com.nadekosu.ui.component.topBarPillsActive
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -33,6 +36,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * others are outlined. Tabs keep their full label (no ellipsis), and the row scrolls the selected
  * tab into view. Unlike the stock TabRow, the selection is drawn on the tab itself, so it can't
  * drift from the tab when the row is scrolled.
+ *
+ * Inside a top bar with the liquid glass on, every tab is its own glass pill instead.
  */
 @Composable
 fun MiuixScrollableTabRow(
@@ -44,6 +49,7 @@ fun MiuixScrollableTabRow(
     val colors = MiuixTheme.colorScheme
     val listState = rememberLazyListState()
     val shape = RoundedCornerShape(12.dp)
+    val glass = LocalInTopBar.current && topBarPillsActive()
 
     LaunchedEffect(selectedTabIndex, tabs.size) {
         if (selectedTabIndex !in tabs.indices) return@LaunchedEffect
@@ -74,12 +80,22 @@ fun MiuixScrollableTabRow(
                 label = "tabBorder",
             )
             val interactionSource = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
+            val tabModifier = if (glass) {
+                Modifier
+                    .height(40.dp)
+                    .glassPill(
+                        always = true,
+                        tint = if (selected) colors.surfaceContainerHigh else colors.surface,
+                    )
+            } else {
+                Modifier
                     .height(40.dp)
                     .clip(shape)
                     .background(background)
                     .border(BorderStroke(1.dp, borderColor), shape)
+            }
+            Box(
+                modifier = tabModifier
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,

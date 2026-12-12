@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen
 
+import com.nadekosu.ui.component.GlassIconDropdownMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -50,7 +51,6 @@ import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -74,7 +74,7 @@ internal fun MiuixSulogScreenContent(
                 contentDescription = stringResource(R.string.sulog_clean_title),
                 onClick = actions.onCleanFile,
             )
-            OverlayIconDropdownMenu(
+            GlassIconDropdownMenu(
                 entry = DropdownEntry(
                     items = SulogEventFilter.entries.mapIndexed { index, filter ->
                         DropdownItem(
@@ -85,6 +85,7 @@ internal fun MiuixSulogScreenContent(
                     }
                 ),
                 modifier = Modifier,
+                closeOnSelect = false,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FilterList,

@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component.miuix
 
+import com.nadekosu.ui.component.GlassDropdownPreference
+import com.nadekosu.ui.component.popupGlassActive
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +69,10 @@ fun ChoicePreference(
     enabled: Boolean = true,
     startAction: @Composable (() -> Unit)? = null,
 ) {
+    if (popupGlassActive()) {
+        GlassDropdownPreference(title, items, selectedIndex, onSelectedIndexChange, summary, enabled, startAction)
+        return
+    }
     OverlayDropdownPreference(
         title = title,
         summary = summary,

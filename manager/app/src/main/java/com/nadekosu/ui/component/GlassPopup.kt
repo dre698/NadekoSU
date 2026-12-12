@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.shadow.Shadow
 import android.os.Build
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -67,15 +69,19 @@ fun GlassPopup(
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
                 setDimAmount(0f)
+                // Without this the dialog window paints an opaque strip over the navigation area
+                @Suppress("DEPRECATION")
+                navigationBarColor = android.graphics.Color.TRANSPARENT
+                isNavigationBarContrastEnforced = false
             }
         }
         val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
-        val surface = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f)
+        val surface = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
         val shape = RoundedCornerShape(corner)
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.3f))
+                .background(Color.Black.copy(alpha = 0.15f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -86,13 +92,14 @@ fun GlassPopup(
                 modifier = Modifier
                     .align(alignment)
                     .then(modifier)
+                    .dropShadow(shape, Shadow(radius = 10.dp, color = Color.Black, alpha = 0.2f))
                     .drawBackdrop(
                         backdrop = backdrop,
                         shape = { shape },
                         effects = {
                             padding = maxOf(padding, 40.dp.toPx())
                             vibrancy()
-                            blur(8.dp.toPx(), 8.dp.toPx())
+                            blur(4.dp.toPx(), 4.dp.toPx())
                             lens(refractionHeight = 24.dp.toPx(), refractionAmount = 24.dp.toPx())
                         },
                         highlight = { highlight.value.copy(alpha = 0.75f) },

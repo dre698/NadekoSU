@@ -214,9 +214,19 @@ private fun MiuixModuleMenuSheet(
         contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) viewModel.restoreModules(context, uri) }
 
+    val cardColors = if (popupGlassActive()) {
+        // An opaque card would cover most of the glass
+        top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
+            color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
+            contentColor = MiuixTheme.colorScheme.onSurface,
+        )
+    } else {
+        miuixCardColors()
+    }
+
     val body: @Composable () -> Unit = {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-            Card(colors = miuixCardColors(), modifier = Modifier.padding(bottom = 12.dp)) {
+            Card(colors = cardColors, modifier = Modifier.padding(bottom = 12.dp)) {
                 SwitchPreference(
                     title = stringResource(R.string.module_sort_action_first),
                     checked = uiState.sortActionFirst,
@@ -274,7 +284,7 @@ private fun MiuixModuleMenuSheet(
             show = show,
             onDismissRequest = onDismiss,
             alignment = Alignment.BottomCenter,
-            modifier = Modifier.padding(8.dp).fillMaxWidth(),
+            modifier = Modifier.navigationBarsPadding().padding(8.dp).fillMaxWidth(),
             contentPadding = 16.dp,
         ) {
             Text(

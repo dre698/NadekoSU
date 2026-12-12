@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen
 
+import com.nadekosu.ui.component.GlassIconDropdownMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -45,7 +46,6 @@ import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -70,7 +70,7 @@ internal fun MiuixTemplateList(
                 contentDescription = stringResource(R.string.app_profile_template_sync),
                 onClick = onSync,
             )
-            OverlayIconDropdownMenu(
+            GlassIconDropdownMenu(
                 entry = DropdownEntry(
                     items = listOf(
                         DropdownItem(text = importLabel, onClick = onImport),

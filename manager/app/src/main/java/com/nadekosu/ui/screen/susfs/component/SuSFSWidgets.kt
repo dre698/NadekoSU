@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.susfs.component
 
+import com.nadekosu.ui.component.GlassDropdownPreference
+import com.nadekosu.ui.component.popupGlassActive
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -293,6 +295,10 @@ internal fun SuSFSDropdownItem(
         return
     }
     // Window-based dropdown so it is drawn above overlay dialogs.
+    if (popupGlassActive()) {
+        GlassDropdownPreference(title, data, choice, onChoiceChange, enabled = enabled)
+        return
+    }
     WindowDropdownPreference(
         items = data,
         selectedIndex = choice,

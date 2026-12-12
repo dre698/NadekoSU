@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.GlassIconDropdownMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,7 +69,6 @@ import top.yukonga.miuix.kmp.basic.TabRow
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.ArrowRight
-import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -118,7 +118,7 @@ internal fun MiuixSuperUserPage(bottomPadding: Dp) {
             )
         },
         actions = {
-            WindowIconDropdownMenu(
+            GlassIconDropdownMenu(
                 entry = DropdownEntry(
                     items = SortType.entries.mapIndexed { index, type ->
                         DropdownItem(
@@ -136,7 +136,7 @@ internal fun MiuixSuperUserPage(bottomPadding: Dp) {
                     tint = MiuixTheme.colorScheme.onBackground,
                 )
             }
-            WindowIconDropdownMenu(
+            GlassIconDropdownMenu(
                 entry = DropdownEntry(
                     items = listOf(
                         DropdownItem(

@@ -1,5 +1,6 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,6 +41,19 @@ class TopBarAutoHide : NestedScrollConnection {
         private set
     private var offset = 0f
 
+    private fun restore(saved: Float) {
+        offset = saved
+        scrolled = saved > 1f
+    }
+
+    companion object {
+        /** Keeps the glass in step with a list whose position is restored on back navigation. */
+        val Saver = androidx.compose.runtime.saveable.Saver<TopBarAutoHide, Float>(
+            save = { it.offset },
+            restore = { saved -> TopBarAutoHide().apply { restore(saved) } },
+        )
+    }
+
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
         // Leftover downward scroll means the list is back at its top
         offset = if (available.y > 0f) 0f else (offset - consumed.y).coerceAtLeast(0f)
@@ -62,7 +76,8 @@ fun TopBarScope(state: TopBarAutoHide, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun rememberTopBarAutoHide(): TopBarAutoHide = remember { TopBarAutoHide() }
+fun rememberTopBarAutoHide(): TopBarAutoHide =
+    rememberSaveable(saver = TopBarAutoHide.Saver) { TopBarAutoHide() }
 
 /** Shrinks the bar down to the status bar height while hidden. */
 @Composable

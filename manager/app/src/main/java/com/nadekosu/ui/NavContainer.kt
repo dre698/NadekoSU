@@ -1,5 +1,8 @@
 package com.nadekosu.ui
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.nadekosu.ui.component.LocalTopBarScroll
+import com.nadekosu.ui.component.rememberTopBarAutoHide
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -486,9 +489,12 @@ private fun ManagerNavEntry(
         }
     }
 
+    val topBarScroll = rememberTopBarAutoHide()
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
+            .nestedScroll(topBarScroll)
             .then(
                 if (!ThemeConfig.backgroundImageLoaded && ThemeConfig.uiStyle != UiStyle.MIUIX) {
                     Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
@@ -500,6 +506,7 @@ private fun ManagerNavEntry(
             MaterialTheme.colorScheme.surfaceContainer
 
         CompositionLocalProvider(
+            LocalTopBarScroll provides topBarScroll,
             LocalPortraitState provides isPortrait,
             LocalBlurState provides rememberMaterial3BlurBackdrop(useBlur),
             LocalSnackbarHost provides snackBarHostState,

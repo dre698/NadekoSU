@@ -234,7 +234,6 @@ private fun MaterialThemeSettingsScreen() {
         .firstOrNull { it.name == selectedCategoryKey } ?: ThemeSettingsCategory.COLORS
     var showFullPreview by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    LaunchedEffect(selectedCategory) { listState.scrollToItem(0) }
     val previewModeLabel = settingsState.themeOptions
         .getOrNull(settingsState.themeMode).orEmpty() +
             " · " + settingsState.dynamicPaletteStyle.displayName()
@@ -302,76 +301,75 @@ private fun MaterialThemeSettingsScreen() {
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) { paddingValues ->
-        Column(
+        // One list, so the preview and grid pass under the top bar like every other page
+        LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
+                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .blurSource(),
+            contentPadding = PaddingValues(top = paddingValues.calculateTopPadding())
         ) {
-            ThemePreviewCard(
-                modeLabel = previewModeLabel,
-                previewState = previewState,
-                onClick = { showFullPreview = true },
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp),
-            )
-            ThemeCategoryGrid(
-                selected = selectedCategory,
-                onSelect = { selectedCategoryKey = it.name },
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp),
-            )
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .blurSource()
-            ) {
-                item(key = selectedCategory.name) {
-                    when (selectedCategory) {
-                        ThemeSettingsCategory.COLORS -> ColorsSettings(settingsState, settingsViewModel)
-                        ThemeSettingsCategory.BACKGROUND -> BackgroundSettings(
-                            state = settingsState,
-                            viewModel = settingsViewModel,
-                            pickImageLauncher = pickImageLauncher,
-                            coroutineScope = coroutineScope,
-                        )
-                        ThemeSettingsCategory.ICON_TEXT -> IconTextSettings(
-                            state = settingsState,
-                            viewModel = settingsViewModel,
-                            coroutineScope = coroutineScope,
-                        )
-                        ThemeSettingsCategory.HOME_CARD -> {
-                            HomeLayoutSettings(
-                                homeUiState = homeUiState,
-                                homeViewModel = homeViewModel,
-                            )
-                            HomeCardSettings(homeUiState, homeViewModel)
-                        }
-                        ThemeSettingsCategory.TOP_BAR -> TopBarSettings()
-                        ThemeSettingsCategory.BOTTOM_BAR -> BottomBarSettings(homeUiState, homeViewModel)
-                        ThemeSettingsCategory.GESTURES -> GestureSettings(settingsState, settingsViewModel)
-                        ThemeSettingsCategory.DETAILS -> DetailsSettings(
+            item {
+                ThemePreviewCard(
+                    modeLabel = previewModeLabel,
+                    previewState = previewState,
+                    onClick = { showFullPreview = true },
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 8.dp),
+                )
+            }
+            item {
+                ThemeCategoryGrid(
+                    selected = selectedCategory,
+                    onSelect = { selectedCategoryKey = it.name },
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 8.dp),
+                )
+            }
+            item(key = selectedCategory.name) {
+                when (selectedCategory) {
+                    ThemeSettingsCategory.COLORS -> ColorsSettings(settingsState, settingsViewModel)
+                    ThemeSettingsCategory.BACKGROUND -> BackgroundSettings(
+                        state = settingsState,
+                        viewModel = settingsViewModel,
+                        pickImageLauncher = pickImageLauncher,
+                        coroutineScope = coroutineScope,
+                    )
+                    ThemeSettingsCategory.ICON_TEXT -> IconTextSettings(
+                        state = settingsState,
+                        viewModel = settingsViewModel,
+                        coroutineScope = coroutineScope,
+                    )
+                    ThemeSettingsCategory.HOME_CARD -> {
+                        HomeLayoutSettings(
                             homeUiState = homeUiState,
                             homeViewModel = homeViewModel,
-                            moduleUiState = moduleUiState,
-                            moduleViewModel = moduleViewModel,
                         )
-                        ThemeSettingsCategory.THEME -> ThemePackageSettings(
-                            settingsState = settingsState,
-                            homeUiState = homeUiState,
-                            settingsViewModel = settingsViewModel,
-                            homeViewModel = homeViewModel,
-                        )
+                        HomeCardSettings(homeUiState, homeViewModel)
                     }
+                    ThemeSettingsCategory.TOP_BAR -> TopBarSettings()
+                    ThemeSettingsCategory.BOTTOM_BAR -> BottomBarSettings(homeUiState, homeViewModel)
+                    ThemeSettingsCategory.GESTURES -> GestureSettings(settingsState, settingsViewModel)
+                    ThemeSettingsCategory.DETAILS -> DetailsSettings(
+                        homeUiState = homeUiState,
+                        homeViewModel = homeViewModel,
+                        moduleUiState = moduleUiState,
+                        moduleViewModel = moduleViewModel,
+                    )
+                    ThemeSettingsCategory.THEME -> ThemePackageSettings(
+                        settingsState = settingsState,
+                        homeUiState = homeUiState,
+                        settingsViewModel = settingsViewModel,
+                        homeViewModel = homeViewModel,
+                    )
                 }
+            }
 
-                item {
-                    Spacer(modifier = Modifier.height(paddingValues.calculateBottomPadding()))
-                }
+            item {
+                Spacer(modifier = Modifier.height(paddingValues.calculateBottomPadding()))
             }
         }
     }

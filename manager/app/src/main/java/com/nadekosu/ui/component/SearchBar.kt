@@ -261,10 +261,10 @@ fun SearchAppBar(
             windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor =
-                    if (ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
+                    if (ThemeConfig.isEnableBlur || ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
                     else MaterialTheme.colorScheme.surfaceContainer,
                 scrolledContainerColor =
-                    if (ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
+                    if (ThemeConfig.isEnableBlur || ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent
                     else MaterialTheme.colorScheme.surfaceContainer,
             ),
         )

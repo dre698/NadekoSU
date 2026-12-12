@@ -1,5 +1,7 @@
 package com.nadekosu.ui.webui
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,18 +55,19 @@ internal fun MiuixWebUIDialogHost(webUIState: WebUIState, event: WebUIEvent) {
                     webUIState.onAlertResult()
                     show = false
                 }
-                WindowDialog(
+                com.nadekosu.ui.component.MiuixDialog(
+                    windowLevel = true,
                     show = show,
                     title = title,
                     onDismissRequest = close,
                     content = {
                         Column {
                             Text(text = event.message, color = MiuixTheme.colorScheme.onSurface)
-                            TextButton(
+                            PopupTextButton(
                                 text = confirmText,
                                 onClick = close,
                                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                                colors = ButtonDefaults.textButtonColorsPrimary(),
+                                primary = true,
                             )
                         }
                     }
@@ -95,7 +98,8 @@ internal fun MiuixWebUIDialogHost(webUIState: WebUIState, event: WebUIEvent) {
                     webUIState.onPromptResult(null)
                     show = false
                 }
-                WindowDialog(
+                com.nadekosu.ui.component.MiuixDialog(
+                    windowLevel = true,
                     show = show,
                     title = title,
                     onDismissRequest = cancel,

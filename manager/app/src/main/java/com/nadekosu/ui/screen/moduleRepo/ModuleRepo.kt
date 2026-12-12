@@ -200,6 +200,13 @@ fun ModuleRepoScreen() {
             },
             isRefreshing = if (isLoading) null else uiState.isRefreshing,
             onRefresh = { viewModel.refresh() },
+            pinnedHeader = {
+                MiuixSearchField(
+                    query = uiState.search,
+                    onQueryChange = viewModel::updateSearch,
+                    label = context.getString(R.string.search_modules),
+                )
+            },
             overlay = {
                 MiuixModuleRepoOptionsSheet(
                     show = showBottomSheet,
@@ -211,13 +218,6 @@ fun ModuleRepoScreen() {
                 MiuixRepoInstallDialogs(state = miuixInstallState, viewModel = viewModel)
             },
         ) {
-            item {
-                MiuixSearchField(
-                    query = uiState.search,
-                    onQueryChange = viewModel::updateSearch,
-                    label = context.getString(R.string.search_modules),
-                )
-            }
             when {
                 isLoading && offline -> item {
                     MiuixEmptyState(

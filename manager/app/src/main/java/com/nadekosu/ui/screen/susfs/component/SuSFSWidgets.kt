@@ -416,7 +416,7 @@ internal fun SuSFSDialog(
         )
         return
     }
-    OverlayDialog(
+    com.nadekosu.ui.component.MiuixDialog(
         show = show,
         title = title,
         summary = message,

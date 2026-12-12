@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.rememberMainScrollBehavior
 import com.nadekosu.ui.component.rememberTopBarAutoHide
@@ -1533,7 +1535,8 @@ private fun MiuixModuleShortcutDialog(
     onDismiss: () -> Unit,
 ) {
     val nameBlank = name.isBlank()
-    top.yukonga.miuix.kmp.window.WindowDialog(
+    com.nadekosu.ui.component.MiuixDialog(
+        windowLevel = true,
         show = show,
         title = stringResource(R.string.module_shortcut_title),
         onDismissRequest = onDismiss,
@@ -1577,13 +1580,13 @@ private fun MiuixModuleShortcutDialog(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    top.yukonga.miuix.kmp.basic.TextButton(
+                    PopupTextButton(
                         text = stringResource(R.string.module_shortcut_icon_pick),
                         onClick = onPickIcon,
                         modifier = Modifier.weight(1f),
                     )
                     if (!iconIsDefault) {
-                        top.yukonga.miuix.kmp.basic.TextButton(
+                        PopupTextButton(
                             text = stringResource(R.string.restore),
                             onClick = onResetIcon,
                             modifier = Modifier.weight(1f),
@@ -1605,7 +1608,7 @@ private fun MiuixModuleShortcutDialog(
                     )
                 }
                 if (hasExistingShortcut) {
-                    top.yukonga.miuix.kmp.basic.TextButton(
+                    PopupTextButton(
                         text = stringResource(R.string.module_shortcut_delete),
                         onClick = onDelete,
                         modifier = Modifier.fillMaxWidth(),

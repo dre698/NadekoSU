@@ -58,6 +58,11 @@ import com.nadekosu.data.AppPreferencesRepository
 import com.nadekosu.data.modulestore.DEFAULT_REPOSITORY_URL
 import com.nadekosu.data.modulestore.StoreSourceKind
 import com.nadekosu.ui.component.GithubMarkdown
+import com.nadekosu.ui.component.GlassSheet
+import com.nadekosu.ui.component.MiuixDialog
+import com.nadekosu.ui.component.PopupCard
+import com.nadekosu.ui.component.PopupTextButton
+import com.nadekosu.ui.component.popupGlassActive
 import com.nadekosu.ui.component.miuix.MiuixDialogButtons
 import com.nadekosu.ui.component.miuix.MiuixLoadingBox
 import com.nadekosu.ui.component.miuix.MiuixStatusTag
@@ -81,7 +86,6 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -138,7 +142,7 @@ fun MiuixRepoInstallDialogs(state: MiuixRepoInstallState, viewModel: ModuleRepoV
         )
     }
 
-    OverlayDialog(
+    MiuixDialog(
         show = state.showConfirm && module != null && release != null,
         title = module?.let { stringResource(R.string.confirm_install_module_title, it.moduleName) },
         onDismissRequest = { state.showConfirm = false },
@@ -176,7 +180,7 @@ fun MiuixRepoInstallDialogs(state: MiuixRepoInstallState, viewModel: ModuleRepoV
     }
 
     var selected by remember(release) { mutableStateOf<ReleaseAssetInfo?>(null) }
-    OverlayDialog(
+    MiuixDialog(
         show = state.showChoose && release != null,
         title = stringResource(R.string.assets_multiple_select_dialog_title),
         onDismissRequest = { state.showChoose = false },
@@ -406,14 +410,10 @@ fun MiuixModuleRepoOptionsSheet(
     val kind = uiState.sourceKind
     val colors = MiuixTheme.colorScheme
 
-    OverlayBottomSheet(
-        show = show,
-        title = stringResource(R.string.menu_options),
-        onDismissRequest = onDismiss,
-    ) {
-        Column(modifier = Modifier.padding(bottom = 16.dp)) {
+    val body: @Composable () -> Unit = {
+        Column(modifier = Modifier.padding(bottom = if (popupGlassActive()) 0.dp else 16.dp)) {
             SmallTitle(text = stringResource(R.string.sort_options), insideMargin = PaddingValues(vertical = 8.dp))
-            Card(colors = miuixCardColors(), modifier = Modifier.fillMaxWidth()) {
+            PopupCard(modifier = Modifier.fillMaxWidth()) {
                 SwitchPreference(
                     title = stringResource(R.string.module_sort_star_first),
                     checked = uiState.sortStargazerCountFirst,
@@ -425,7 +425,7 @@ fun MiuixModuleRepoOptionsSheet(
                 )
             }
             SmallTitle(text = stringResource(R.string.module_repo_source), insideMargin = PaddingValues(top = 16.dp, bottom = 8.dp))
-            Card(colors = miuixCardColors(), modifier = Modifier.fillMaxWidth()) {
+            PopupCard(modifier = Modifier.fillMaxWidth()) {
                 RadioButtonPreference(
                     title = stringResource(R.string.module_repo_source_kernelsu),
                     selected = kind == StoreSourceKind.KERNELSU,
@@ -464,9 +464,22 @@ fun MiuixModuleRepoOptionsSheet(
             }
         }
     }
+    if (popupGlassActive()) {
+        GlassSheet(
+            show = show,
+            title = stringResource(R.string.menu_options),
+            onDismissRequest = onDismiss,
+        ) { body() }
+    } else {
+        OverlayBottomSheet(
+            show = show,
+            title = stringResource(R.string.menu_options),
+            onDismissRequest = onDismiss,
+        ) { body() }
+    }
 
     val current = uiState.repositoryUrl.ifBlank { DEFAULT_REPOSITORY_URL }
-    OverlayDialog(
+    MiuixDialog(
         show = showRepositoryDialog,
         title = stringResource(R.string.module_repo_choose_repository),
         summary = if (uiState.repositories.isEmpty()) {
@@ -496,7 +509,7 @@ fun MiuixModuleRepoOptionsSheet(
                     )
                 }
             }
-            top.yukonga.miuix.kmp.basic.TextButton(
+            PopupTextButton(
                 text = stringResource(R.string.cancel),
                 onClick = { showRepositoryDialog = false },
                 modifier = Modifier
@@ -506,7 +519,7 @@ fun MiuixModuleRepoOptionsSheet(
         }
     }
 
-    OverlayDialog(
+    MiuixDialog(
         show = showUrlDialog,
         title = stringResource(R.string.module_repo_source_custom),
         summary = stringResource(R.string.module_repo_custom_url_summary),

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import com.nadekosu.ui.component.glassPill
+import com.nadekosu.ui.component.PopupTextButton
 import com.nadekosu.ui.component.LocalInTopBar
 import com.nadekosu.ui.component.topBarPillsActive
 import com.nadekosu.ui.component.MiuixPillTitle
@@ -499,21 +500,21 @@ fun MiuixDialogButtons(
     confirmText: String = stringResource(android.R.string.ok),
     dismissText: String = stringResource(android.R.string.cancel),
 ) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        top.yukonga.miuix.kmp.basic.TextButton(
+        PopupTextButton(
             text = dismissText,
             onClick = onDismiss,
             modifier = Modifier.weight(1f),
         )
-        top.yukonga.miuix.kmp.basic.TextButton(
+        PopupTextButton(
             text = confirmText,
             onClick = onConfirm,
             enabled = confirmEnabled,
             modifier = Modifier.weight(1f),
-            colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.textButtonColorsPrimary(),
+            primary = true,
         )
     }
 }

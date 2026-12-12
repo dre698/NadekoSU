@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import com.nadekosu.ui.component.GlassIconDropdownMenu
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -96,7 +98,7 @@ internal fun MiuixSulogScreenContent(
         },
         overlay = {
             val entry = selectedEntry
-            OverlayDialog(
+            com.nadekosu.ui.component.MiuixDialog(
                 show = entry != null,
                 title = entry?.let { sulogEntryTitle(it) },
                 onDismissRequest = { selectedEntry = null },
@@ -117,24 +119,24 @@ internal fun MiuixSulogScreenContent(
                                 )
                             }
                         }
-                        TextButton(
+                        PopupTextButton(
                             text = stringResource(android.R.string.ok),
                             onClick = { selectedEntry = null },
                             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                            primary = true,
                         )
                     }
                 }
             }
         },
-    ) {
-        item {
+        pinnedHeader = {
             MiuixSearchField(
                 query = state.searchText,
                 onQueryChange = actions.onSearchTextChange,
                 label = stringResource(R.string.sulog_search_placeholder),
             )
-        }
+        },
+    ) {
         if (state.isLoading) {
             item { MiuixLoadingBox(Modifier.heightIn(min = 320.dp)) }
             return@MiuixListPage

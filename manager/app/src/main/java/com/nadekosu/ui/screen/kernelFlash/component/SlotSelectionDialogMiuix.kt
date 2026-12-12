@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.kernelFlash.component
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,7 +64,8 @@ fun SlotSelectionDialogMiuix(
         }
     }
 
-    WindowDialog(
+    com.nadekosu.ui.component.MiuixDialog(
+        windowLevel = true,
         show = showDialog.value,
         onDismissRequest = {
             showDialog.value = false
@@ -154,7 +157,7 @@ fun SlotSelectionDialogMiuix(
                         .padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    TextButton(
+                    PopupTextButton(
                         text = stringResource(android.R.string.cancel),
                         onClick = {
                             showDialog.value = false
@@ -162,7 +165,7 @@ fun SlotSelectionDialogMiuix(
                         },
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(
+                    PopupTextButton(
                         text = stringResource(android.R.string.ok),
                         onClick = {
                             showDialog.value = false

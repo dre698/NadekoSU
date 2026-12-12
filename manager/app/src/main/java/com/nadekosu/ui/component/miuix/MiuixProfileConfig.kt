@@ -86,7 +86,7 @@ fun MiuixMultiChoicePreference(
         },
     )
 
-    OverlayDialog(
+    com.nadekosu.ui.component.MiuixDialog(
         show = show,
         title = title,
         onDismissRequest = { show = false },
@@ -252,7 +252,7 @@ private fun MiuixSELinuxPreference(
     var domain by remember(show, profile.context) { mutableStateOf(profile.context) }
     var rules by remember(show, profile.rules) { mutableStateOf(profile.rules) }
     val domainValid = domain.matches(Regex("^[a-z_]+:[a-z0-9_]+:[a-z0-9_]+(:[a-z0-9_]+)?$"))
-    OverlayDialog(
+    com.nadekosu.ui.component.MiuixDialog(
         show = show,
         title = stringResource(R.string.profile_selinux_context),
         onDismissRequest = { show = false },

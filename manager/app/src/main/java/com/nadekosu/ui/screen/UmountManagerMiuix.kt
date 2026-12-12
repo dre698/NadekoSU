@@ -177,7 +177,7 @@ private fun MiuixAddUmountPathDialog(
 ) {
     var path by remember(show) { mutableStateOf("") }
     var flags by remember(show) { mutableStateOf("0") }
-    OverlayDialog(
+    com.nadekosu.ui.component.MiuixDialog(
         show = show,
         title = stringResource(R.string.add_umount_path),
         onDismissRequest = onDismiss,

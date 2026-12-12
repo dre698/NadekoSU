@@ -882,7 +882,8 @@ private fun MiuixTopBarCategory() {
             onClick = { showTitleDialog = true },
         )
         var draft by remember(showTitleDialog) { mutableStateOf(ThemeConfig.homeTitle) }
-        WindowDialog(
+        com.nadekosu.ui.component.MiuixDialog(
+            windowLevel = true,
             show = showTitleDialog,
             title = stringResource(R.string.top_bar_home_title),
             onDismissRequest = { showTitleDialog = false },
@@ -1237,7 +1238,8 @@ internal fun MiuixCropMethodDialog(
     onDismiss: () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
-    WindowDialog(
+    com.nadekosu.ui.component.MiuixDialog(
+        windowLevel = true,
         show = show,
         title = title,
         onDismissRequest = onDismiss,

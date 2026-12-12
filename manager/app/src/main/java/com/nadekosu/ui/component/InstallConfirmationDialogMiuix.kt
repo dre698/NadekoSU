@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,7 +40,8 @@ fun InstallConfirmationDialogMiuix(
         stringResource(R.string.confirm_multiple_installation, zipFiles.size)
     }
 
-    WindowDialog(
+    com.nadekosu.ui.component.MiuixDialog(
+        windowLevel = true,
         show = show && zipFiles.isNotEmpty(),
         title = title,
         onDismissRequest = onDismiss,
@@ -59,17 +62,17 @@ fun InstallConfirmationDialogMiuix(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.padding(top = 12.dp)
                 ) {
-                    TextButton(
+                    PopupTextButton(
                         text = stringResource(android.R.string.cancel),
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(20.dp))
-                    TextButton(
+                    PopupTextButton(
                         text = stringResource(R.string.install_confirm),
                         onClick = { onConfirm(zipFiles) },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColorsPrimary()
+                        primary = true
                     )
                 }
             }

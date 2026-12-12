@@ -1,6 +1,7 @@
 package com.nadekosu.ui.component
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.font.FontWeight
@@ -208,10 +209,11 @@ private fun ConfirmDialogBody(visuals: ConfirmDialogVisuals) {
 }
 
 @Composable
-private fun GlassDialog(
+internal fun GlassDialog(
     show: Boolean,
-    title: String,
+    title: String?,
     onDismissRequest: () -> Unit,
+    summary: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     GlassPopup(
@@ -220,18 +222,76 @@ private fun GlassDialog(
         alignment = Alignment.BottomCenter,
         modifier = Modifier
             .navigationBarsPadding()
+            // Lifts the glass above the keyboard for dialogs with a text field
+            .imePadding()
             .padding(12.dp)
             .widthIn(max = 420.dp)
             .fillMaxWidth(),
         contentPadding = 24.dp,
     ) {
-        Text(
-            text = title,
-            fontSize = MiuixTheme.textStyles.title4.fontSize,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                fontSize = MiuixTheme.textStyles.title4.fontSize,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            )
+        }
+        if (summary != null) {
+            Text(
+                text = summary,
+                textAlign = TextAlign.Center,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            )
+        }
         content()
+    }
+}
+
+/**
+ * Drop-in for Miuix's `OverlayDialog` / `WindowDialog` that becomes a glass dialog when the popup
+ * glass is on. [windowLevel] picks the window dialog for callers that had to sit above the bars.
+ */
+@Composable
+fun MiuixDialog(
+    show: Boolean,
+    onDismissRequest: () -> Unit,
+    title: String? = null,
+    summary: String? = null,
+    windowLevel: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    if (popupGlassActive()) {
+        GlassDialog(show, title, onDismissRequest, summary) { content() }
+        return
+    }
+    if (windowLevel) {
+        WindowDialog(
+            show = show,
+            title = title,
+            onDismissRequest = onDismissRequest,
+            content = {
+                Column {
+                    if (summary != null) {
+                        Text(
+                            text = summary,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                    content()
+                }
+            },
+        )
+    } else {
+        top.yukonga.miuix.kmp.overlay.OverlayDialog(
+            show = show,
+            title = title,
+            summary = summary,
+            onDismissRequest = onDismissRequest,
+            content = content,
+        )
     }
 }

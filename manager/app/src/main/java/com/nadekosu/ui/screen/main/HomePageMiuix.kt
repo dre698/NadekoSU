@@ -403,6 +403,7 @@ private fun MiuixRebootAction() {
                 .width(IntrinsicSize.Max),
             corner = 24.dp,
             contentPadding = 8.dp,
+            scrimAlpha = 0.3f,
         ) {
             options.forEach { (id, reason) ->
                 Text(

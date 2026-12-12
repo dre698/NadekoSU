@@ -68,6 +68,7 @@ fun GlassMenu(
         },
         corner = 24.dp,
         contentPadding = 8.dp,
+        scrimAlpha = 0.3f,
     ) {
         // Scrolls so a long list stays reachable
         androidx.compose.foundation.layout.Column(

@@ -479,7 +479,8 @@ private fun MiuixDynamicManagerManualDialog(
     val hashValid = hash.length == 64
     val isValid = sizeValue != null && sizeValue > 0 && hashValid
 
-    top.yukonga.miuix.kmp.window.WindowDialog(
+    com.nadekosu.ui.component.MiuixDialog(
+        windowLevel = true,
         show = true,
         title = stringResource(R.string.dynamic_manager_manual_config),
         onDismissRequest = onDismiss,

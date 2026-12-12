@@ -1,6 +1,8 @@
 package com.nadekosu.ui.screen.main
 
-import com.nadekosu.ui.component.GlassPopup
+import com.nadekosu.ui.component.GlassSheet
+import com.nadekosu.ui.component.PopupCard
+import com.nadekosu.ui.component.PopupTextButton
 import com.nadekosu.ui.component.popupGlassActive
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -214,19 +216,9 @@ private fun MiuixModuleMenuSheet(
         contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) viewModel.restoreModules(context, uri) }
 
-    val cardColors = if (popupGlassActive()) {
-        // An opaque card would cover most of the glass
-        top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
-            color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f),
-            contentColor = MiuixTheme.colorScheme.onSurface,
-        )
-    } else {
-        miuixCardColors()
-    }
-
     val body: @Composable () -> Unit = {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-            Card(colors = cardColors, modifier = Modifier.padding(bottom = 12.dp)) {
+        Column(Modifier.padding(bottom = if (popupGlassActive()) 0.dp else 16.dp)) {
+            PopupCard(modifier = Modifier.padding(bottom = 12.dp)) {
                 SwitchPreference(
                     title = stringResource(R.string.module_sort_action_first),
                     checked = uiState.sortActionFirst,
@@ -251,18 +243,18 @@ private fun MiuixModuleMenuSheet(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(
+                PopupTextButton(
                     text = stringResource(R.string.module_backup),
                     onClick = { viewModel.backupModules(context) },
                     enabled = !uiState.isBackupRestoreRunning,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(
+                PopupTextButton(
                     text = stringResource(R.string.module_restore),
                     onClick = { restoreLauncher.launch(arrayOf("*/*")) },
                     enabled = !uiState.isBackupRestoreRunning,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    primary = true,
                 )
             }
             if (uiState.isBackupRestoreRunning) {
@@ -280,21 +272,11 @@ private fun MiuixModuleMenuSheet(
     }
 
     if (popupGlassActive()) {
-        GlassPopup(
+        GlassSheet(
             show = show,
+            title = stringResource(R.string.menu_options),
             onDismissRequest = onDismiss,
-            alignment = Alignment.BottomCenter,
-            modifier = Modifier.navigationBarsPadding().padding(8.dp).fillMaxWidth(),
-            contentPadding = 16.dp,
-        ) {
-            Text(
-                text = stringResource(R.string.menu_options),
-                fontWeight = FontWeight.Medium,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            )
-            body()
-        }
+        ) { body() }
         return
     }
 
@@ -304,7 +286,7 @@ private fun MiuixModuleMenuSheet(
         title = stringResource(R.string.menu_options),
         onDismissRequest = onDismiss,
     ) {
-        body()
+        Column(Modifier.navigationBarsPadding()) { body() }
     }
 }
 

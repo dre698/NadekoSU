@@ -49,14 +49,14 @@ internal fun MiuixDynamicManagerContent(
         title = stringResource(R.string.dynamic_manager_title),
         isRefreshing = uiState.isRefreshing,
         onRefresh = { scope.launch { viewModel.refresh() } },
-    ) {
-        item {
+        pinnedHeader = {
             MiuixSearchField(
                 query = uiState.search,
                 onQueryChange = viewModel::updateSearch,
                 label = stringResource(R.string.search_apps),
             )
-        }
+        },
+    ) {
         if (uiState.isLoading) {
             item { MiuixLoadingBox(Modifier.heightIn(min = 320.dp)) }
             return@MiuixListPage

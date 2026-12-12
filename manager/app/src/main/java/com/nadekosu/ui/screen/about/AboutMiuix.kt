@@ -1,5 +1,7 @@
 package com.nadekosu.ui.screen.about
 
+import com.nadekosu.ui.component.PopupTextButton
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -153,7 +155,7 @@ internal fun MiuixOpenSourceLicenseScreen() {
         overlay = {
             val library = selected
             val uriHandler = LocalUriHandler.current
-            OverlayDialog(
+            com.nadekosu.ui.component.MiuixDialog(
                 show = library != null,
                 title = library?.name,
                 summary = library?.let {
@@ -188,17 +190,17 @@ internal fun MiuixOpenSourceLicenseScreen() {
                         ) {
                             val website = library.website
                             if (website != null) {
-                                TextButton(
+                                PopupTextButton(
                                     text = stringResource(R.string.visit_home_page),
                                     onClick = { uriHandler.openUri(website) },
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            TextButton(
+                            PopupTextButton(
                                 text = stringResource(R.string.close),
                                 onClick = { selected = null },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.textButtonColorsPrimary(),
+                                primary = true,
                             )
                         }
                     }

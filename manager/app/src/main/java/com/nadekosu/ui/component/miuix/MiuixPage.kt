@@ -1,5 +1,9 @@
 package com.nadekosu.ui.component.miuix
 
+import android.os.Build
+import com.nadekosu.ui.theme.blurEffect
+import com.nadekosu.ui.theme.blurSource
+import com.nadekosu.ui.util.LocalBlurState
 import com.nadekosu.ui.component.rememberTopBarAutoHide
 import com.nadekosu.ui.component.topBarAutoHide
 import androidx.compose.foundation.background
@@ -153,11 +157,11 @@ fun MiuixListPage(
         actions = actions,
         floatingActionButton = floatingActionButton,
         overlay = overlay,
+        topBarBottom = pinnedHeader,
     ) { innerPadding, scrollBehavior ->
-        // With a pinned header the top bar inset moves above the header, outside the list
-        val topInset = if (pinnedHeader == null) innerPadding.calculateTopPadding() else 0.dp
+        val topInset = innerPadding.calculateTopPadding()
         val padding = PaddingValues(
-            top = if (pinnedHeader == null) topInset + 12.dp else 0.dp,
+            top = topInset + 12.dp,
             bottom = innerPadding.calculateBottomPadding() + bottomPadding + 12.dp,
         )
         val list = @Composable {
@@ -171,26 +175,16 @@ fun MiuixListPage(
                 content = content,
             )
         }
-        val body = @Composable {
-            if (isRefreshing != null) {
-                PullToRefresh(
-                    isRefreshing = isRefreshing,
-                    onRefresh = onRefresh,
-                    pullToRefreshState = rememberPullToRefreshState(),
-                    contentPadding = PaddingValues(top = topInset),
-                    topAppBarScrollBehavior = scrollBehavior,
-                ) { list() }
-            } else {
-                list()
-            }
-        }
-        if (pinnedHeader != null) {
-            Column(Modifier.padding(top = innerPadding.calculateTopPadding() + 12.dp)) {
-                pinnedHeader()
-                body()
-            }
+        if (isRefreshing != null) {
+            PullToRefresh(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                pullToRefreshState = rememberPullToRefreshState(),
+                contentPadding = PaddingValues(top = topInset),
+                topAppBarScrollBehavior = scrollBehavior,
+            ) { list() }
         } else {
-            body()
+            list()
         }
     }
 }
@@ -211,6 +205,7 @@ fun MiuixPageScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     overlay: @Composable () -> Unit = {},
+    topBarBottom: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues, ScrollBehavior) -> Unit,
 ) {
     NadekoMiuixTheme {
@@ -220,16 +215,29 @@ fun MiuixPageScaffold(
             if (showBack) MiuixBackButton(onBack)
         }
         val autoHide = rememberTopBarAutoHide()
-        val barColor = color.copy(alpha = color.alpha * ThemeConfig.topBarAlpha)
+        val blur = ThemeConfig.isEnableBlur && LocalBlurState.current != null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val barColor = if (blur) {
+            Color.Transparent
+        } else {
+            color.copy(alpha = color.alpha * ThemeConfig.topBarAlpha)
+        }
+        val blurTint = MiuixTheme.colorScheme.surface
         Scaffold(
             modifier = modifier.nestedScroll(autoHide),
             topBar = {
-              Box(Modifier.topBarAutoHide(autoHide)) {
+              // The background sits on the column so the bar and pinned header share it
+              Column(
+                  Modifier
+                      .topBarAutoHide(autoHide)
+                      .background(barColor)
+                      .blurEffect(blurTint)
+              ) {
                 if (smallTitle || ThemeConfig.topBarCompact) {
                     SmallTopAppBar(
                         title = title,
                         subtitle = subtitle,
-                        color = barColor,
+                        color = Color.Transparent,
                         navigationIcon = navigation,
                         actions = actions,
                         scrollBehavior = scrollBehavior,
@@ -238,12 +246,13 @@ fun MiuixPageScaffold(
                     TopAppBar(
                         title = title,
                         subtitle = subtitle,
-                        color = barColor,
+                        color = Color.Transparent,
                         navigationIcon = navigation,
                         actions = actions,
                         scrollBehavior = scrollBehavior,
                     )
                 }
+                topBarBottom?.invoke()
               }
             },
             bottomBar = bottomBar,
@@ -261,7 +270,7 @@ fun MiuixPageScaffold(
                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             ),
         ) { innerPadding ->
-            content(innerPadding, scrollBehavior)
+            Box(Modifier.fillMaxSize().blurSource()) { content(innerPadding, scrollBehavior) }
             overlay()
         }
     }

@@ -12,9 +12,8 @@ val LocalSnackbarHost = compositionLocalOf<SnackbarHostState> {
     error("CompositionLocal LocalSnackbarController not present")
 }
 
-val LocalBlurState = compositionLocalOf<LayerBackdrop?> {
-    error("CompositionLocal LocalBlurState not present")
-}
+// Null outside MainActivity (for example the crop screen), which simply means no blur
+val LocalBlurState = compositionLocalOf<LayerBackdrop?> { null }
 
 val LocalPagerState = compositionLocalOf<PagerState> { error("No pager state") }
 val LocalHandlePageChange = compositionLocalOf<(Int) -> Unit> { error("No handle page change") }

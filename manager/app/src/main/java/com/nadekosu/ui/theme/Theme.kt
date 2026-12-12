@@ -696,14 +696,15 @@ fun Modifier.blurSource(): Modifier {
  * @return modified modifier
  */
 @Composable
-fun Modifier.blurEffect(): Modifier {
+fun Modifier.blurEffect(tint: Color? = null): Modifier {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
     // The backdrop also exists when only the bottom bar glass is on; top bars follow the blur switch.
     if (!ThemeConfig.isEnableBlur) return this
 
     return LocalBlurState.current?.let { backdrop ->
         val blendColor =
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f)
+            (tint ?: MaterialTheme.colorScheme.surfaceContainer)
+                .copy(alpha = 0.8f * ThemeConfig.topBarAlpha)
 
         this.then(
             Modifier.textureBlur(

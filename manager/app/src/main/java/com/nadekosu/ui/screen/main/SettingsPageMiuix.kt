@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.util.LocalBlurState
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import com.nadekosu.ui.component.rememberTopBarAutoHide
 import com.nadekosu.ui.component.topBarAutoHide
@@ -195,12 +196,18 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
     val surface = MiuixTheme.colorScheme.surface
 
     val autoHide = rememberTopBarAutoHide()
-    val barColor = if (hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha)
+    val blur = ThemeConfig.isEnableBlur && LocalBlurState.current != null &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val barColor = if (blur || hasBackground) {
+        Color.Transparent
+    } else {
+        surface.copy(alpha = ThemeConfig.topBarAlpha)
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),
         topBar = {
-            Box(Modifier.topBarAutoHide(autoHide)) {
+            Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface)) {
                 if (ThemeConfig.topBarCompact) {
                     SmallTopAppBar(
                         color = barColor,
@@ -230,6 +237,7 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .blurSource()
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(

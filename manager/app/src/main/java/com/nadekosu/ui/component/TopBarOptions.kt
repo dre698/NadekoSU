@@ -97,7 +97,8 @@ fun AdaptiveTopAppBar(
             actions = actions,
             windowInsets = windowInsets,
             colors = colors,
-            scrollBehavior = scrollBehavior,
+            // No scroll behavior: it would reuse the large bar's collapse offset and clip the title
+            scrollBehavior = null,
         )
     } else {
         LargeFlexibleTopAppBar(

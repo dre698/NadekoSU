@@ -1073,7 +1073,7 @@ private fun ModuleList(
             },
         ) {
             item {
-                Spacer(modifier = Modifier.height(if (miuix) 0.dp else topPadding + 1.dp))
+                Spacer(modifier = Modifier.height(topPadding + if (miuix) 12.dp else 1.dp))
             }
 
             if (metaModuleWarningText != null) {
@@ -1230,16 +1230,13 @@ private fun ModuleList(
 
     if (miuix) {
         // Miuix pages use the Miuix pull-to-refresh, not the Material loading blob
-        // The header stays outside it so only the list moves on pull
-        Column(Modifier.fillMaxSize().padding(top = topPadding + 12.dp)) {
-            header()
-            top.yukonga.miuix.kmp.basic.PullToRefresh(
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = { viewModel.fetchModuleList(true) },
-                pullToRefreshState = top.yukonga.miuix.kmp.basic.rememberPullToRefreshState(),
-            ) {
-                Box(modifier = boxModifier.fillMaxSize()) { listContent() }
-            }
+        top.yukonga.miuix.kmp.basic.PullToRefresh(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = { viewModel.fetchModuleList(true) },
+            pullToRefreshState = top.yukonga.miuix.kmp.basic.rememberPullToRefreshState(),
+            contentPadding = PaddingValues(top = topPadding),
+        ) {
+            Box(modifier = boxModifier.fillMaxSize()) { listContent() }
         }
     } else {
         PullToRefreshBox(

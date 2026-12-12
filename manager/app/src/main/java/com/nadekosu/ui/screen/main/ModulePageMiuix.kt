@@ -149,14 +149,18 @@ internal fun MiuixModuleScaffold(
                 }
             }
         },
+        topBarBottom = if (hasMagisk) {
+            null
+        } else {
+            {
+                MiuixSearchField(
+                    query = uiState.search,
+                    onQueryChange = viewModel::updateSearch,
+                    label = stringResource(R.string.search_modules),
+                )
+            }
+        },
     ) { innerPadding, scrollBehavior ->
-        val search: @Composable () -> Unit = {
-            MiuixSearchField(
-                query = uiState.search,
-                onQueryChange = viewModel::updateSearch,
-                label = stringResource(R.string.search_modules),
-            )
-        }
         when {
             hasMagisk -> Column(Modifier.padding(top = innerPadding.calculateTopPadding())) {
                 MiuixEmptyState(
@@ -166,7 +170,6 @@ internal fun MiuixModuleScaffold(
             }
 
             uiState.moduleList.isEmpty() -> Column(Modifier.padding(top = innerPadding.calculateTopPadding() + 12.dp)) {
-                search()
                 MiuixEmptyState(
                     icon = Icons.Rounded.Extension,
                     text = stringResource(
@@ -182,7 +185,7 @@ internal fun MiuixModuleScaffold(
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 innerPadding.calculateTopPadding(),
                 bottomPadding + innerPadding.calculateBottomPadding(),
-                search,
+                {},
             )
         }
 

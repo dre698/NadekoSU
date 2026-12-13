@@ -486,14 +486,14 @@ private fun MiuixDynamicManagerManualDialog(
         onDismissRequest = onDismiss,
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                top.yukonga.miuix.kmp.basic.TextField(
+                com.nadekosu.ui.component.PopupTextField(
                     value = size,
                     onValueChange = { size = it.filter(Char::isDigit) },
                     label = stringResource(R.string.signature_size),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
-                top.yukonga.miuix.kmp.basic.TextField(
+                com.nadekosu.ui.component.PopupTextField(
                     value = hash,
                     onValueChange = { hash = it.trim() },
                     label = stringResource(R.string.signature_hash),

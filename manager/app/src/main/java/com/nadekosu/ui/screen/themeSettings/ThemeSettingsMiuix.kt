@@ -15,7 +15,7 @@ import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Title
 import com.nadekosu.ui.component.homeTitle
 import com.nadekosu.ui.component.miuix.MiuixDialogButtons
-import top.yukonga.miuix.kmp.basic.TextField
+import com.nadekosu.ui.component.PopupTextField as TextField
 import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import com.nadekosu.ui.screen.themeSettings.component.MiniPhonePreview

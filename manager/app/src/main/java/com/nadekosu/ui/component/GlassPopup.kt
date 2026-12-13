@@ -1,6 +1,15 @@
 package com.nadekosu.ui.component
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateListOf
@@ -140,6 +149,22 @@ fun GlassPopup(
             progress.animateTo(0f, tween(durationMillis = 220, easing = FastOutLinearInEasing))
             inComposition = false
         }
+    }
+    // With the default soft input mode the system pans the whole window up when the keyboard opens,
+    // on top of the keyboard padding the dialog applies itself, so a dialog with a text field ended
+    // up far above the keyboard and the page behind it slid under the status bar. While a popup is
+    // open the window only reports the keyboard insets and nothing pans.
+    val inputWindow = activity?.window
+    DisposableEffect(inputWindow, inComposition) {
+        val previous = inputWindow?.attributes?.softInputMode
+        val changed = inputWindow != null && previous != null && inComposition
+        if (changed) {
+            inputWindow!!.setSoftInputMode(
+                (previous!! and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
+                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+            )
+        }
+        onDispose { if (changed) inputWindow!!.setSoftInputMode(previous!!) }
     }
     if (!inComposition || backdrop == null) return
 
@@ -451,4 +476,143 @@ fun PopupSwitchPreference(
             )
         }
     }
+}
+
+
+/** Glass pill around a text field on a popup; same look as the search bar. */
+@Composable
+private fun PopupFieldBox(
+    focused: Boolean,
+    singleLine: Boolean,
+    label: String,
+    useLabelAsPlaceholder: Boolean,
+    empty: Boolean,
+    modifier: Modifier = Modifier,
+    field: @Composable () -> Unit,
+) {
+    val scheme = MiuixTheme.colorScheme
+    val shape = if (singleLine) RoundedCornerShape(50) else RoundedCornerShape(24.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .popupGlass(shape, scheme.onSurface.copy(alpha = 0.08f))
+            .then(if (focused) Modifier.border(1.5.dp, scheme.primary, shape) else Modifier)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Column {
+            // The label floats above what was typed, unless it only acts as the placeholder
+            if (label.isNotEmpty() && !empty && !useLabelAsPlaceholder) {
+                Text(
+                    text = label,
+                    fontSize = 12.sp,
+                    color = scheme.onSurfaceVariantSummary,
+                )
+            }
+            Box {
+                if (label.isNotEmpty() && empty) {
+                    Text(text = label, fontSize = 16.sp, color = scheme.onSurfaceVariantSummary)
+                }
+                field()
+            }
+        }
+    }
+}
+
+/**
+ * Text field that is a glass pill while it sits on a glass popup, the stock Miuix field anywhere else.
+ * Takes the same arguments as the Miuix `TextField(value, onValueChange, ...)` it replaces.
+ */
+@Composable
+fun PopupTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = "",
+    useLabelAsPlaceholder: Boolean = false,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    singleLine: Boolean = false,
+    minLines: Int = 1,
+) {
+    if (!LocalInGlassPopup.current) {
+        top.yukonga.miuix.kmp.basic.TextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            label = label,
+            useLabelAsPlaceholder = useLabelAsPlaceholder,
+            enabled = enabled,
+            keyboardOptions = keyboardOptions,
+            singleLine = singleLine,
+            minLines = minLines,
+        )
+        return
+    }
+    val scheme = MiuixTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        singleLine = singleLine,
+        minLines = minLines,
+        keyboardOptions = keyboardOptions,
+        textStyle = TextStyle(color = scheme.onSurface, fontSize = 16.sp),
+        cursorBrush = SolidColor(scheme.primary),
+        interactionSource = interactionSource,
+        decorationBox = { inner ->
+            PopupFieldBox(focused, singleLine, label, useLabelAsPlaceholder, value.isEmpty()) { inner() }
+        },
+    )
+}
+
+/** [TextFieldState] flavour of [PopupTextField]. */
+@Composable
+fun PopupTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    label: String = "",
+    useLabelAsPlaceholder: Boolean = false,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+) {
+    if (!LocalInGlassPopup.current) {
+        top.yukonga.miuix.kmp.basic.TextField(
+            state = state,
+            modifier = modifier,
+            label = label,
+            useLabelAsPlaceholder = useLabelAsPlaceholder,
+            enabled = enabled,
+            keyboardOptions = keyboardOptions,
+            lineLimits = lineLimits,
+        )
+        return
+    }
+    val scheme = MiuixTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    BasicTextField(
+        state = state,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        keyboardOptions = keyboardOptions,
+        lineLimits = lineLimits,
+        textStyle = TextStyle(color = scheme.onSurface, fontSize = 16.sp),
+        cursorBrush = SolidColor(scheme.primary),
+        interactionSource = interactionSource,
+        decorator = TextFieldDecorator { inner ->
+            PopupFieldBox(
+                focused,
+                lineLimits == TextFieldLineLimits.SingleLine,
+                label,
+                useLabelAsPlaceholder,
+                state.text.isEmpty(),
+            ) { inner() }
+        },
+    )
 }

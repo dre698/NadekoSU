@@ -388,10 +388,10 @@ fun ModulePage(bottomPadding: Dp) {
     }
 
     val topAppBarState = rememberTopAppBarState()
-    SyncTopBarWithList(topAppBarState, listState)
     val scrollBehavior = rememberMainScrollBehavior(topAppBarState)
 
     val autoHide = rememberTopBarAutoHide()
+    SyncTopBarWithList(topAppBarState, listState, autoHide)
 
     Scaffold(
         modifier = Modifier.nestedScroll(autoHide),

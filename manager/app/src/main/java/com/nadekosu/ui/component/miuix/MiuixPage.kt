@@ -9,6 +9,7 @@ import com.nadekosu.ui.component.PopupTextButton
 import com.nadekosu.ui.component.LocalInTopBar
 import com.nadekosu.ui.component.topBarPillsActive
 import com.nadekosu.ui.component.MiuixPillTitle
+import com.nadekosu.ui.component.SyncTopBarWithList
 import com.nadekosu.ui.component.TopBarScope
 import android.os.Build
 import com.nadekosu.ui.theme.blurEffect
@@ -168,6 +169,7 @@ fun MiuixListPage(
         floatingActionButton = floatingActionButton,
         overlay = overlay,
         topBarBottom = pinnedHeader,
+        listState = listState,
     ) { innerPadding, scrollBehavior ->
         val topInset = innerPadding.calculateTopPadding()
         val padding = PaddingValues(
@@ -216,6 +218,7 @@ fun MiuixPageScaffold(
     bottomBar: @Composable () -> Unit = {},
     overlay: @Composable () -> Unit = {},
     topBarBottom: (@Composable () -> Unit)? = null,
+    listState: LazyListState? = null,
     content: @Composable (PaddingValues, ScrollBehavior) -> Unit,
 ) {
     NadekoMiuixTheme {
@@ -225,6 +228,8 @@ fun MiuixPageScaffold(
             if (showBack) MiuixBackButton(onBack)
         }
         val autoHide = rememberTopBarAutoHide()
+        // A list that kept its position through a UI style switch must not start with an open bar
+        if (listState != null) SyncTopBarWithList(scrollBehavior.state, listState, autoHide)
         val blur = ThemeConfig.isEnableBlur && LocalBlurState.current != null &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val barColor = if (blur) {

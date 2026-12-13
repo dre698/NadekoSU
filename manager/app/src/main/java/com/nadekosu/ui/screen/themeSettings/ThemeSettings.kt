@@ -257,6 +257,9 @@ private fun MaterialThemeSettingsScreen() {
         showNavBadge = homeUiState.showNavigationBarBadge,
         liquidGlass = ThemeConfig.isEnableLiquidGlass,
         topBarBlur = ThemeConfig.isEnableBlur,
+        topBarGlass = ThemeConfig.isEnableBlur && ThemeConfig.topBarLiquidGlass,
+        topBarCompact = ThemeConfig.topBarCompact,
+        topBarAlpha = ThemeConfig.topBarAlpha,
         cardAlpha = CardConfig.cardAlpha,
         backgroundUri = ThemeConfig.customBackgroundUri,
         backgroundDim = ThemeConfig.backgroundDim,
@@ -299,7 +302,7 @@ private fun MaterialThemeSettingsScreen() {
                         else
                             MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha),
                 ),
-                windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp, right = 12.dp)),
+                windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
                 scrollBehavior = scrollBehavior
             )
         },

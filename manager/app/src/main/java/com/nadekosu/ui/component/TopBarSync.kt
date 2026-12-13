@@ -12,9 +12,13 @@ import top.yukonga.miuix.kmp.basic.TopAppBarState as MiuixTopAppBarState
 /*
  * A list page keeps its scroll position when the UI style is switched, but the new top bar starts
  * out expanded, so it sat fully open above a list that was already scrolled down until the first
- * small scroll collapsed it. These put the bar where the list says it should be, once the bar has
- * measured itself and knows how far it can collapse.
+ * small scroll collapsed it. The glass pills had the same problem, since they only show once the
+ * bar's scroll tracker says the list has moved. These put both where the list says they should be;
+ * the collapse waits until the bar has measured itself and knows how far it can collapse.
  */
+
+private fun LazyListState.isScrolled(): Boolean =
+    firstVisibleItemIndex > 0 || firstVisibleItemScrollOffset > 0
 
 private fun collapseFor(listState: LazyListState, limit: Float): Float {
     val scrolled = if (listState.firstVisibleItemIndex > 0) {
@@ -28,8 +32,13 @@ private fun collapseFor(listState: LazyListState, limit: Float): Float {
 /** Material top bar: collapse to match [listState]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SyncTopBarWithList(state: MaterialTopAppBarState, listState: LazyListState) {
+fun SyncTopBarWithList(
+    state: MaterialTopAppBarState,
+    listState: LazyListState,
+    autoHide: TopBarAutoHide? = null,
+) {
     LaunchedEffect(Unit) {
+        if (listState.isScrolled()) autoHide?.seedScrolled()
         // The limit stays at -Float.MAX_VALUE until the bar has been measured
         val limit = snapshotFlow { state.heightOffsetLimit }.first { it < 0f && it > -Float.MAX_VALUE }
         if (state.heightOffset == 0f) state.heightOffset = collapseFor(listState, limit)
@@ -38,8 +47,13 @@ fun SyncTopBarWithList(state: MaterialTopAppBarState, listState: LazyListState) 
 
 /** Miuix top bar: collapse to match [listState]. */
 @Composable
-fun SyncTopBarWithList(state: MiuixTopAppBarState, listState: LazyListState) {
+fun SyncTopBarWithList(
+    state: MiuixTopAppBarState,
+    listState: LazyListState,
+    autoHide: TopBarAutoHide? = null,
+) {
     LaunchedEffect(Unit) {
+        if (listState.isScrolled()) autoHide?.seedScrolled()
         val limit = snapshotFlow { state.heightOffsetLimit }.first { it < 0f && it > -Float.MAX_VALUE }
         if (state.heightOffset == 0f) state.heightOffset = collapseFor(listState, limit)
     }

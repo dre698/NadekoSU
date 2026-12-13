@@ -3,7 +3,6 @@ package com.nadekosu.ui.screen.main
 import com.nadekosu.ui.component.PopupSwitchPreference
 import androidx.compose.foundation.lazy.LazyListState
 import com.nadekosu.ui.component.GlassSheet
-import com.nadekosu.ui.component.SyncTopBarWithList
 import com.nadekosu.ui.component.LocalInGlassPopup
 import com.nadekosu.ui.component.PopupCard
 import com.nadekosu.ui.component.PopupTextButton
@@ -120,6 +119,7 @@ internal fun MiuixModuleScaffold(
     MiuixPageScaffold(
         title = stringResource(R.string.module),
         showBack = false,
+        listState = listState,
         bottomPadding = bottomPadding,
         // The FAB slot already carries bottomPadding and the snackbar stacks above it
         snackbarBottomPadding = if (hideInstallButton) bottomPadding else 0.dp,
@@ -170,7 +170,6 @@ internal fun MiuixModuleScaffold(
             }
         },
     ) { innerPadding, scrollBehavior ->
-        SyncTopBarWithList(scrollBehavior.state, listState)
         when {
             hasMagisk -> Column(Modifier.padding(top = innerPadding.calculateTopPadding())) {
                 MiuixEmptyState(

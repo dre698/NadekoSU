@@ -113,6 +113,9 @@ data class ThemePreviewState(
     val showNavBadge: Boolean = true,
     val liquidGlass: Boolean = false,
     val topBarBlur: Boolean = false,
+    val topBarGlass: Boolean = false,
+    val topBarCompact: Boolean = false,
+    val topBarAlpha: Float = 1f,
     val cardAlpha: Float = 1f,
     val backgroundUri: Uri? = null,
     val backgroundDim: Float = 0f,
@@ -337,7 +340,7 @@ private fun PhoneContent(state: ThemePreviewState) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 7.dp)
-                    .padding(top = 28.dp, bottom = 30.dp),
+                    .padding(top = if (state.topBarCompact) 28.dp else 38.dp, bottom = 30.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
@@ -363,21 +366,7 @@ private fun PhoneContent(state: ThemePreviewState) {
                 }
             }
 
-            // Top bar: translucent when blur is on, solid otherwise
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(22.dp)
-                    .background(
-                        colors.surfaceContainer.copy(alpha = if (state.topBarBlur) 0.45f else cardAlpha)
-                    )
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Bar(28.dp, 5.dp, colors.onSurface)
-                Dot(5.dp, colors.onSurfaceVariant)
-            }
+            PreviewTopBar(state, colors, cardAlpha)
 
             PreviewBottomBar(state, Modifier.align(Alignment.BottomCenter))
         }
@@ -736,6 +725,92 @@ private fun CircleHome(state: ThemePreviewState, cardAlpha: Float) {
             }
         }
     }
+}
+
+/**
+ * Compact bar: one strip with a small title. Large bar: the strip plus the big title row under it.
+ * Top bar liquid glass: no strip, the back button, title and actions are separate glass pills.
+ */
+@Composable
+private fun PreviewTopBar(state: ThemePreviewState, colors: PreviewColors, cardAlpha: Float) {
+    val barAlpha = state.topBarAlpha.coerceIn(0f, 1f)
+    if (state.topBarGlass) {
+        val fill = colors.onSurface.copy(alpha = 0.10f)
+        val edge = colors.onSurface.copy(alpha = 0.25f)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp)
+                .padding(top = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                PreviewGlassPill(Modifier.size(14.dp), fill, edge) { Dot(5.dp, colors.onSurface) }
+                if (state.topBarCompact) {
+                    PreviewGlassPill(Modifier.size(width = 38.dp, height = 12.dp), fill, edge) {
+                        Bar(20.dp, 4.dp, colors.onSurface)
+                    }
+                }
+                PreviewGlassPill(Modifier.size(width = 22.dp, height = 14.dp), fill, edge) {
+                    Dot(4.dp, colors.onSurfaceVariant)
+                }
+            }
+            if (!state.topBarCompact) {
+                Bar(44.dp, 7.dp, colors.onSurface)
+            }
+        }
+        return
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                colors.surfaceContainer.copy(
+                    alpha = if (state.topBarBlur) 0.45f * barAlpha else cardAlpha * barAlpha
+                )
+            )
+            .padding(horizontal = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            if (state.topBarCompact) {
+                Bar(28.dp, 5.dp, colors.onSurface)
+            } else {
+                Dot(5.dp, colors.onSurface)
+            }
+            Dot(5.dp, colors.onSurfaceVariant)
+        }
+        if (!state.topBarCompact) {
+            Box(Modifier.padding(bottom = 5.dp)) { Bar(44.dp, 7.dp, colors.onSurface) }
+        }
+    }
+}
+
+@Composable
+private fun PreviewGlassPill(
+    modifier: Modifier,
+    fill: Color,
+    edge: Color,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(fill)
+            .border(0.5.dp, edge, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
 
 /**

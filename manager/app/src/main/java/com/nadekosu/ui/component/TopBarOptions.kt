@@ -46,7 +46,14 @@ class TopBarAutoHide : NestedScrollConnection {
         scrolled = saved > 1f
     }
 
+    /** Seeds a fresh state for a list that is already scrolled, e.g. right after the UI style changed. */
+    fun seedScrolled() {
+        if (offset <= 1f) restore(SEEDED_OFFSET)
+    }
+
     companion object {
+        private const val SEEDED_OFFSET = 100_000f
+
         /** Keeps the glass in step with a list whose position is restored on back navigation. */
         val Saver = androidx.compose.runtime.saveable.Saver<TopBarAutoHide, Float>(
             save = { it.offset },

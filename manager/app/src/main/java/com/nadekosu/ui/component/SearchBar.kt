@@ -270,7 +270,7 @@ fun SearchAppBar(
             actions = {
                 dropdownContent?.invoke()
             },
-            windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
+            windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp, right = 12.dp)),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor =
                     if (ThemeConfig.isEnableBlur || ThemeConfig.backgroundImageLoaded || ThemeConfig.topBarAlpha < 1f) Color.Transparent

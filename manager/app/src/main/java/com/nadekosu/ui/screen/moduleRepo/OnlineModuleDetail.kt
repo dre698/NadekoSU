@@ -279,7 +279,7 @@ private fun OnlineModuleDetailContent(module: ModuleRepoViewModel.RepoModule) {
                             else
                                 MaterialTheme.colorScheme.surfaceContainer.copy(CardConfig.cardAlpha)
                     ),
-                    windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
+                    windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp, right = 12.dp)),
                 )
 
                 PrimaryTabRow(

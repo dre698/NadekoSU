@@ -90,7 +90,7 @@ private fun MaterialOpenSourceLicenseScreen() {
             LargeFlexibleTopAppBar(
                 modifier = Modifier.blurEffect(
                 ),
-                windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
+                windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp, right = 12.dp)),
                 title = { Text(text = stringResource(id = R.string.open_source_license)) },
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {

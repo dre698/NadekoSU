@@ -1,5 +1,9 @@
 package com.nadekosu.ui.component
 
+import com.nadekosu.ui.theme.ThemeConfig
+import com.nadekosu.data.UiStyle
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.component.miuix.MiuixSnackbar
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHost
@@ -16,7 +20,7 @@ import com.nadekosu.ui.util.LocalSnackbarHost
 fun SwipeableSnackbarHost(
     modifier: Modifier = Modifier,
     hostState: SnackbarHostState = LocalSnackbarHost.current,
-    snackbar: @Composable (SnackbarData) -> Unit = { Snackbar(it) },
+    snackbar: @Composable (SnackbarData) -> Unit = { DefaultSnackbar(it) },
 ) {
     val state = rememberSwipeToDismissBoxState()
 
@@ -38,5 +42,15 @@ fun SwipeableSnackbarHost(
         if (hostState.currentSnackbarData == null) return@LaunchedEffect
 
         state.snapTo(SwipeToDismissBoxValue.Settled)
+    }
+}
+
+/** Follows the UI style, so no page is left with a Material snackbar in Miuix mode. */
+@Composable
+private fun DefaultSnackbar(data: SnackbarData) {
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
+        NadekoMiuixTheme { MiuixSnackbar(data) }
+    } else {
+        Snackbar(data)
     }
 }

@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.PopupSwitchPreference
 import com.nadekosu.ui.component.GlassSheet
 import com.nadekosu.ui.component.LocalInGlassPopup
 import com.nadekosu.ui.component.PopupCard
@@ -224,7 +225,7 @@ private fun MiuixModuleMenuSheet(
                 // translucency, so on glass we draw a plain row instead and let the card show
                 // through; the stock preference row is kept for the non-glass sheet.
                 if (popupGlassActive()) {
-                    PopupSwitchRow(
+                    PopupSwitchPreference(
                         title = stringResource(R.string.module_sort_action_first),
                         checked = uiState.sortActionFirst,
                         onCheckedChange = { checked ->
@@ -237,7 +238,7 @@ private fun MiuixModuleMenuSheet(
                         thickness = 0.5.dp,
                         color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                     )
-                    PopupSwitchRow(
+                    PopupSwitchPreference(
                         title = stringResource(R.string.module_sort_enabled_first),
                         checked = uiState.sortEnabledFirst,
                         onCheckedChange = { checked ->
@@ -246,7 +247,7 @@ private fun MiuixModuleMenuSheet(
                         },
                     )
                 } else {
-                    SwitchPreference(
+                    PopupSwitchPreference(
                         title = stringResource(R.string.module_sort_action_first),
                         checked = uiState.sortActionFirst,
                         onCheckedChange = { checked ->
@@ -254,7 +255,7 @@ private fun MiuixModuleMenuSheet(
                             prefs.putBoolean("module_sort_action_first", checked)
                         },
                     )
-                    SwitchPreference(
+                    PopupSwitchPreference(
                         title = stringResource(R.string.module_sort_enabled_first),
                         checked = uiState.sortEnabledFirst,
                         onCheckedChange = { checked ->
@@ -328,29 +329,6 @@ private fun MiuixModuleMenuSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.navigationBarsPadding()) { body() }
-    }
-}
-
-/** Title + Switch row with no background of its own, for a [SwitchPreference] on glass. */
-@Composable
-private fun PopupSwitchRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            color = MiuixTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

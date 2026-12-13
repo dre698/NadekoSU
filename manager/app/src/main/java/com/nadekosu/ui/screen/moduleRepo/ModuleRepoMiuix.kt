@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.moduleRepo
 
+import com.nadekosu.ui.component.PopupSwitchPreference
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -414,7 +415,7 @@ fun MiuixModuleRepoOptionsSheet(
         Column(modifier = Modifier.padding(bottom = if (popupGlassActive()) 0.dp else 16.dp)) {
             SmallTitle(text = stringResource(R.string.sort_options), insideMargin = PaddingValues(vertical = 8.dp))
             PopupCard(modifier = Modifier.fillMaxWidth()) {
-                SwitchPreference(
+                PopupSwitchPreference(
                     title = stringResource(R.string.module_sort_star_first),
                     checked = uiState.sortStargazerCountFirst,
                     onCheckedChange = { checked ->

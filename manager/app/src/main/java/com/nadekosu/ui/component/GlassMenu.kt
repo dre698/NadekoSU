@@ -1,5 +1,6 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -47,6 +48,7 @@ fun GlassMenu(
     onDismissRequest: () -> Unit,
     closeOnSelect: Boolean = true,
 ) {
+    var opensUp by remember { mutableStateOf(false) }
     GlassPopup(
         show = show,
         onDismissRequest = onDismissRequest,
@@ -59,7 +61,8 @@ fun GlassMenu(
             val x = (anchor.right.roundToInt() - placeable.width)
                 .coerceIn(margin, (constraints.maxWidth - placeable.width - margin).coerceAtLeast(margin))
             val below = anchor.bottom.roundToInt()
-            val y = if (below + placeable.height + margin <= constraints.maxHeight) {
+            opensUp = below + placeable.height + margin > constraints.maxHeight
+            val y = if (!opensUp) {
                 below
             } else {
                 (anchor.top.roundToInt() - placeable.height).coerceAtLeast(margin)
@@ -69,6 +72,7 @@ fun GlassMenu(
         corner = 24.dp,
         contentPadding = 8.dp,
         scrimAlpha = 0.3f,
+        menuOrigin = { TransformOrigin(1f, if (opensUp) 1f else 0f) },
     ) {
         // Scrolls so a long list stays reachable
         androidx.compose.foundation.layout.Column(

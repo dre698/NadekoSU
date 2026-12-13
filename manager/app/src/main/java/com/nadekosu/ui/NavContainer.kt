@@ -1,5 +1,8 @@
 package com.nadekosu.ui
 
+import com.nadekosu.ui.component.GlassPopupHost
+import com.nadekosu.ui.component.GlassPopupHostState
+import com.nadekosu.ui.component.LocalGlassPopupHost
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.nadekosu.ui.component.LocalTopBarScroll
 import com.nadekosu.ui.component.rememberTopBarAutoHide
@@ -505,7 +508,9 @@ private fun ManagerNavEntry(
         val surfaceContainer =
             MaterialTheme.colorScheme.surfaceContainer
 
+        val popupHost = remember { GlassPopupHostState() }
         CompositionLocalProvider(
+            LocalGlassPopupHost provides popupHost,
             LocalTopBarScroll provides topBarScroll,
             LocalPortraitState provides isPortrait,
             LocalBlurState provides rememberMaterial3BlurBackdrop(useBlur),
@@ -558,6 +563,7 @@ private fun ManagerNavEntry(
             ) {
                 content()
             }
+            GlassPopupHost(popupHost)
         }
     }
 }

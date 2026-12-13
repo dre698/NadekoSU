@@ -1,5 +1,22 @@
 package com.nadekosu.ui.component
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.currentCompositionLocalContext
+import androidx.compose.runtime.key
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.sp
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import android.os.Build
@@ -100,27 +117,105 @@ fun GlassPopup(
     corner: Dp = 32.dp,
     contentPadding: Dp = 20.dp,
     scrimAlpha: Float = 0.4f,
+    menuOrigin: (() -> TransformOrigin)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val backdrop = LocalBlurState.current
     val activity = LocalContext.current.findActivity()
     val progress = remember { Animatable(0f) }
     var inComposition by remember { mutableStateOf(false) }
+    // Sheets and dialogs slide up like the stock Miuix ones; menus grow out of their button
+    val slides = alignment == Alignment.BottomCenter || alignment == Alignment.Center
     LaunchedEffect(show) {
         if (show) {
             inComposition = true
             progress.animateTo(
                 1f,
-                spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                spring(
+                    dampingRatio = if (slides) 0.88f else 0.82f,
+                    stiffness = if (slides) 450f else 362f,
+                ),
             )
         } else if (inComposition) {
-            progress.animateTo(0f, tween(durationMillis = 180, easing = FastOutLinearInEasing))
+            progress.animateTo(0f, tween(durationMillis = 220, easing = FastOutLinearInEasing))
             inComposition = false
         }
     }
     if (!inComposition || backdrop == null) return
-    val fromBottom = alignment == Alignment.BottomCenter ||
-        alignment == Alignment.BottomStart || alignment == Alignment.BottomEnd
+
+    val overlay: @Composable () -> Unit = {
+        val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
+        val surface = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
+        val shape = RoundedCornerShape(corner)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawScrim(scrimAlpha) { progress.value.coerceIn(0f, 1f) }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = show,
+                    onClick = onDismissRequest,
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .align(alignment)
+                    .then(modifier)
+                    // The whole glass moves as one unit, so it is the outermost modifier
+                    .graphicsLayer {
+                        val p = progress.value
+                        if (slides) {
+                            translationY = (1f - p) * (size.height + 96.dp.toPx())
+                        } else {
+                            val scale = 0.15f + 0.85f * p
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = (p * 2f).coerceIn(0f, 1f)
+                            transformOrigin = menuOrigin?.invoke() ?: TransformOrigin(1f, 0f)
+                        }
+                    }
+                    .dropShadow(shape, Shadow(radius = 10.dp, color = Color.Black, alpha = 0.2f))
+                    .drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { shape },
+                        effects = {
+                            padding = maxOf(padding, 40.dp.toPx())
+                            vibrancy()
+                            blur(4.dp.toPx(), 4.dp.toPx())
+                            lens(refractionHeight = 24.dp.toPx(), refractionAmount = 24.dp.toPx())
+                        },
+                        highlight = { highlight.value.copy(alpha = 0.75f) },
+                        onDrawSurface = { drawRect(surface) },
+                    )
+                    // Taps on the glass must not reach the scrim
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .padding(contentPadding),
+            ) {
+                CompositionLocalProvider(LocalInGlassPopup provides true) { content() }
+            }
+        }
+    }
+
+    val host = LocalGlassPopupHost.current
+    if (host != null) {
+        // Same window as the page, so the system bars stay exactly as they were
+        val locals = currentCompositionLocalContext
+        val entry = remember { mutableStateOf<@Composable () -> Unit>({}) }
+        SideEffect {
+            entry.value = {
+                CompositionLocalProvider(locals) {
+                    BackHandler(enabled = show, onBack = onDismissRequest)
+                    overlay()
+                }
+            }
+        }
+        DisposableEffect(host) {
+            host.entries.add(entry)
+            onDispose { host.entries.remove(entry) }
+        }
+        return
+    }
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -171,56 +266,21 @@ fun GlassPopup(
                 }
             }
         }
-        val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
-        val surface = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.4f)
-        val shape = RoundedCornerShape(corner)
-        val slide = with(androidx.compose.ui.platform.LocalDensity.current) { 36.dp.toPx() }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .drawScrim(scrimAlpha) { progress.value.coerceIn(0f, 1f) }
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = show,
-                    onClick = onDismissRequest,
-                )
-        ) {
-            Column(
-                modifier = Modifier
-                    .align(alignment)
-                    .then(modifier)
-                    // The whole glass moves as one unit, so it is the outermost modifier
-                    .graphicsLayer {
-                        val p = progress.value
-                        val fraction = p.coerceIn(0f, 1f)
-                        alpha = fraction
-                        val scale = (if (fromBottom) 0.94f else 0.82f) + (if (fromBottom) 0.06f else 0.18f) * p
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin = if (fromBottom) TransformOrigin(0.5f, 1f) else TransformOrigin(1f, 0f)
-                        if (fromBottom) translationY = (1f - p) * slide
-                    }
-                    .dropShadow(shape, Shadow(radius = 10.dp, color = Color.Black, alpha = 0.2f))
-                    .drawBackdrop(
-                        backdrop = backdrop,
-                        shape = { shape },
-                        effects = {
-                            padding = maxOf(padding, 40.dp.toPx())
-                            vibrancy()
-                            blur(4.dp.toPx(), 4.dp.toPx())
-                            lens(refractionHeight = 24.dp.toPx(), refractionAmount = 24.dp.toPx())
-                        },
-                        highlight = { highlight.value.copy(alpha = 0.75f) },
-                        onDrawSurface = { drawRect(surface) },
-                    )
-                    // Taps on the glass must not reach the scrim
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .padding(contentPadding),
-            ) {
-                CompositionLocalProvider(LocalInGlassPopup provides true) { content() }
-            }
-        }
+        overlay()
+    }
+}
+
+/** Popups register here and are drawn above the whole route, in the route's own window. */
+class GlassPopupHostState {
+    internal val entries = mutableStateListOf<MutableState<@Composable () -> Unit>>()
+}
+
+val LocalGlassPopupHost = compositionLocalOf<GlassPopupHostState?> { null }
+
+@Composable
+fun GlassPopupHost(state: GlassPopupHostState) {
+    state.entries.forEach { entry ->
+        key(entry) { entry.value() }
     }
 }
 
@@ -261,24 +321,46 @@ fun GlassSheet(
     }
 }
 
-/** Card inside a popup: see-through while it sits on glass, the page card colour otherwise. */
+/** A smaller piece of glass for the controls that sit on a popup. */
+@Composable
+private fun Modifier.popupGlass(shape: CornerBasedShape, tint: Color): Modifier {
+    val backdrop = LocalBlurState.current ?: return this.background(tint, shape)
+    val highlight = rememberGravityRotatedHighlight(iosIndicatorSpecular, extraDegrees = -45f)
+    return this.drawBackdrop(
+        backdrop = backdrop,
+        shape = { shape },
+        effects = {
+            padding = maxOf(padding, 40.dp.toPx())
+            vibrancy()
+            blur(4.dp.toPx(), 4.dp.toPx())
+            val refraction = minOf(16.dp.toPx(), size.minDimension / 2f)
+            lens(refractionHeight = refraction, refractionAmount = refraction)
+        },
+        highlight = { highlight.value.copy(alpha = 0.6f) },
+        onDrawSurface = { drawRect(tint) },
+    )
+}
+
+/** Card inside a popup: its own glass while it sits on glass, the page card colour otherwise. */
 @Composable
 fun PopupCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = if (LocalInGlassPopup.current) {
-        CardDefaults.defaultColors(
-            color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-            contentColor = MiuixTheme.colorScheme.onSurface,
+    if (LocalInGlassPopup.current) {
+        Column(
+            modifier = modifier.popupGlass(
+                RoundedCornerShape(20.dp),
+                MiuixTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+            ),
+            content = content,
         )
     } else {
-        miuixCardColors()
+        Card(modifier = modifier, colors = miuixCardColors(), content = content)
     }
-    Card(modifier = modifier, colors = colors, content = content)
 }
 
-/** Text button that turns translucent on glass; the plain Miuix one elsewhere. */
+/** Text button that is a glass pill on glass, the plain Miuix one elsewhere. */
 @Composable
 fun PopupTextButton(
     text: String,
@@ -288,17 +370,72 @@ fun PopupTextButton(
     primary: Boolean = false,
 ) {
     val scheme = MiuixTheme.colorScheme
-    val colors = when {
-        LocalInGlassPopup.current && primary -> ButtonDefaults.textButtonColors(
-            color = scheme.primary.copy(alpha = 0.75f),
-            textColor = scheme.onPrimary,
-        )
-        LocalInGlassPopup.current -> ButtonDefaults.textButtonColors(
-            color = scheme.onSurface.copy(alpha = 0.12f),
-            textColor = scheme.onSurface,
-        )
-        primary -> ButtonDefaults.textButtonColorsPrimary()
-        else -> ButtonDefaults.textButtonColors()
+    if (LocalInGlassPopup.current) {
+        Box(
+            modifier = modifier
+                .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+                .popupGlass(
+                    RoundedCornerShape(50),
+                    if (primary) scheme.primary.copy(alpha = 0.7f) else scheme.onSurface.copy(alpha = 0.1f),
+                )
+                .clip(RoundedCornerShape(50))
+                .clickable(enabled = enabled, onClick = onClick)
+                .heightIn(min = 50.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                fontWeight = FontWeight.Medium,
+                color = if (primary) scheme.onPrimary else scheme.onSurface,
+            )
+        }
+        return
     }
+    val colors = if (primary) ButtonDefaults.textButtonColorsPrimary() else ButtonDefaults.textButtonColors()
     TextButton(text = text, onClick = onClick, modifier = modifier, enabled = enabled, colors = colors)
+}
+
+/** Title + switch for popup cards: a glass switch on glass, a [SwitchPreference] elsewhere. */
+@Composable
+fun PopupSwitchPreference(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    if (!LocalInGlassPopup.current) {
+        SwitchPreference(title = title, checked = checked, onCheckedChange = onCheckedChange)
+        return
+    }
+    val scheme = MiuixTheme.colorScheme
+    val thumbOffset by animateDpAsState(if (checked) 25.dp else 3.dp, label = "glassSwitch")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            fontSize = 16.sp,
+            color = scheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier
+                .size(width = 52.dp, height = 30.dp)
+                .popupGlass(
+                    RoundedCornerShape(50),
+                    if (checked) scheme.primary.copy(alpha = 0.7f) else scheme.onSurface.copy(alpha = 0.15f),
+                ),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier
+                    .offset(x = thumbOffset)
+                    .size(24.dp)
+                    .background(Color.White, CircleShape)
+            )
+        }
+    }
 }

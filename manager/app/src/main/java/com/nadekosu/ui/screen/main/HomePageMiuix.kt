@@ -1,5 +1,6 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.component.NadekoIcons
 import com.nadekosu.ui.component.GlassPopup
 import com.nadekosu.ui.component.popupGlassActive
 import androidx.compose.foundation.clickable
@@ -54,19 +55,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -806,23 +797,23 @@ private fun MiuixInfoSections(uiState: HomeUiState, combined: Boolean) {
     val managersList = systemInfo.managersList
 
     val versionRows = buildList {
-        add(MiuixInfoRow(stringResource(R.string.home_device_model), systemInfo.deviceModel, Icons.Rounded.Smartphone))
-        add(MiuixInfoRow(stringResource(R.string.home_kernel), systemInfo.kernelRelease, Icons.Rounded.DeveloperBoard))
+        add(MiuixInfoRow(stringResource(R.string.home_device_model), systemInfo.deviceModel, NadekoIcons.Phone))
+        add(MiuixInfoRow(stringResource(R.string.home_kernel), systemInfo.kernelRelease, NadekoIcons.Chip))
         if (!isSimpleMode) {
-            add(MiuixInfoRow(stringResource(R.string.home_android_version), systemInfo.androidVersion, Icons.Rounded.Android))
+            add(MiuixInfoRow(stringResource(R.string.home_android_version), systemInfo.androidVersion, NadekoIcons.Android))
         }
         if (ksuIsValid()) {
-            add(MiuixInfoRow(stringResource(R.string.home_kernel_version), systemStatus.ksuFullVersion.orEmpty(), Icons.Rounded.Memory))
+            add(MiuixInfoRow(stringResource(R.string.home_kernel_version), systemStatus.ksuFullVersion.orEmpty(), NadekoIcons.Driver))
         }
         add(
             MiuixInfoRow(
                 stringResource(R.string.home_manager_version),
                 "${systemInfo.managerVersion.first} (${systemInfo.managerVersion.second}/${systemInfo.managerVersion.third})",
-                Icons.Rounded.Tag
+                NadekoIcons.Tag
             )
         )
         if (!isSimpleMode && !uiState.isHideSusfsStatus && systemInfo.susfsEnabled && systemInfo.susfsVersion.isNotEmpty()) {
-            add(MiuixInfoRow(stringResource(R.string.home_susfs_version), systemInfo.susfsVersion, Icons.Rounded.Info))
+            add(MiuixInfoRow(stringResource(R.string.home_susfs_version), systemInfo.susfsVersion, NadekoIcons.Info))
         }
     }
 
@@ -856,27 +847,27 @@ private fun MiuixInfoSections(uiState: HomeUiState, combined: Boolean) {
     }
 
     val statusRows = buildList {
-        add(MiuixInfoRow(stringResource(R.string.home_selinux_status), systemInfo.selinuxStatus, Icons.Rounded.Security))
-        add(MiuixInfoRow(stringResource(R.string.home_seccomp_status), seccompDisplay, Icons.Rounded.FilterList))
+        add(MiuixInfoRow(stringResource(R.string.home_selinux_status), systemInfo.selinuxStatus, NadekoIcons.Shield))
+        add(MiuixInfoRow(stringResource(R.string.home_seccomp_status), seccompDisplay, NadekoIcons.Filter))
         if (!isSimpleMode && managersList != null) {
-            add(MiuixInfoRow(stringResource(R.string.multi_manager_list), managersText.ifEmpty { noActiveManager }, Icons.Rounded.Group))
+            add(MiuixInfoRow(stringResource(R.string.multi_manager_list), managersText.ifEmpty { noActiveManager }, NadekoIcons.Group))
         }
         if (!isSimpleMode && ksuIsValid()) {
-            add(MiuixInfoRow(stringResource(R.string.home_hook_type), Natives.getHookType(), Icons.Rounded.Tune))
+            add(MiuixInfoRow(stringResource(R.string.home_hook_type), Natives.getHookType(), NadekoIcons.Hook))
         }
         if (!uiState.isHideZygiskImplement && !isSimpleMode && systemInfo.zygiskImplement.isNotEmpty() && systemInfo.zygiskImplement != "None") {
-            add(MiuixInfoRow(stringResource(R.string.home_zygisk_implement), systemInfo.zygiskImplement, Icons.Rounded.Extension))
+            add(MiuixInfoRow(stringResource(R.string.home_zygisk_implement), systemInfo.zygiskImplement, NadekoIcons.Puzzle))
         }
         if (!uiState.isHideMetaModuleImplement && !isSimpleMode && systemInfo.metaModuleImplement.isNotEmpty() && systemInfo.metaModuleImplement != "None") {
-            add(MiuixInfoRow(stringResource(R.string.home_meta_module_implement), systemInfo.metaModuleImplement, Icons.Rounded.Extension))
+            add(MiuixInfoRow(stringResource(R.string.home_meta_module_implement), systemInfo.metaModuleImplement, NadekoIcons.Box))
         }
     }
 
     // Group by what the row describes; each group is its own titled card. The icon identifies
     // the row, so the two lists above stay as they are.
     val allRows = versionRows + statusRows
-    val deviceIcons = setOf(Icons.Rounded.Smartphone, Icons.Rounded.DeveloperBoard, Icons.Rounded.Android)
-    val securityIcons = setOf(Icons.Rounded.Security, Icons.Rounded.FilterList, Icons.Rounded.Group)
+    val deviceIcons = setOf(NadekoIcons.Phone, NadekoIcons.Chip, NadekoIcons.Android)
+    val securityIcons = setOf(NadekoIcons.Shield, NadekoIcons.Filter, NadekoIcons.Group)
     val deviceRows = allRows.filter { it.icon in deviceIcons }
     val securityRows = allRows.filter { it.icon in securityIcons }
     val softwareRows = allRows.filter { it.icon !in deviceIcons && it.icon !in securityIcons }

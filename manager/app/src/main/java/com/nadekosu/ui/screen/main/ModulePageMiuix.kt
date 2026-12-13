@@ -1,7 +1,9 @@
 package com.nadekosu.ui.screen.main
 
 import com.nadekosu.ui.component.PopupSwitchPreference
+import androidx.compose.foundation.lazy.LazyListState
 import com.nadekosu.ui.component.GlassSheet
+import com.nadekosu.ui.component.SyncTopBarWithList
 import com.nadekosu.ui.component.LocalInGlassPopup
 import com.nadekosu.ui.component.PopupCard
 import com.nadekosu.ui.component.PopupTextButton
@@ -109,6 +111,7 @@ internal fun MiuixModuleScaffold(
     hasMagisk: Boolean,
     hideInstallButton: Boolean,
     onInstallClick: () -> Unit,
+    listState: LazyListState,
     moduleList: @Composable (modifier: Modifier, topPadding: Dp, bottomPadding: Dp, header: @Composable () -> Unit) -> Unit,
 ) {
     val navigator = LocalNavigator.current
@@ -167,6 +170,7 @@ internal fun MiuixModuleScaffold(
             }
         },
     ) { innerPadding, scrollBehavior ->
+        SyncTopBarWithList(scrollBehavior.state, listState)
         when {
             hasMagisk -> Column(Modifier.padding(top = innerPadding.calculateTopPadding())) {
                 MiuixEmptyState(

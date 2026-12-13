@@ -1,6 +1,7 @@
 package com.nadekosu.ui.screen.main
 
 import com.nadekosu.ui.component.PopupTextButton
+import com.nadekosu.ui.component.SyncTopBarWithList
 
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.rememberMainScrollBehavior
@@ -364,6 +365,7 @@ fun ModulePage(bottomPadding: Dp) {
             hasMagisk = hasMagisk,
             hideInstallButton = hideInstallButton,
             onInstallClick = onInstallClick,
+            listState = listState,
         ) { listModifier, topPadding, listBottomPadding, header ->
             ModuleList(
                 viewModel = viewModel,
@@ -386,6 +388,7 @@ fun ModulePage(bottomPadding: Dp) {
     }
 
     val topAppBarState = rememberTopAppBarState()
+    SyncTopBarWithList(topAppBarState, listState)
     val scrollBehavior = rememberMainScrollBehavior(topAppBarState)
 
     val autoHide = rememberTopBarAutoHide()

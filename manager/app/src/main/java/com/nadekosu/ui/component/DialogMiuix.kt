@@ -1,5 +1,7 @@
 package com.nadekosu.ui.component
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -44,6 +46,20 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 fun LoadingDialogMiuix(
     showDialog: MutableState<Boolean>,
 ) {
+    if (popupGlassActive()) {
+        // Nothing to dismiss: the popup swallows back and outside taps until the work is done
+        GlassPopup(
+            show = showDialog.value,
+            onDismissRequest = {},
+            alignment = Alignment.Center,
+            modifier = Modifier.size(112.dp),
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                InfiniteProgressIndicator(color = MiuixTheme.colorScheme.onBackground)
+            }
+        }
+        return
+    }
     WindowDialog(
         show = showDialog.value,
         content = {

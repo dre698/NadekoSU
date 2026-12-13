@@ -1,5 +1,12 @@
 package com.nadekosu.ui.screen.themeSettings.component
 
+import com.nadekosu.ui.component.MiuixDialog
+import com.nadekosu.ui.component.PopupTextButton
+import com.nadekosu.data.UiStyle
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,6 +159,41 @@ fun LanguageSelectionDialog(
         val currentLocale = prefs.getString("app_locale", "system") ?: "system"
         var selectedIndex by remember {
             mutableIntStateOf(allOptions.indexOfFirst { (tag, _) -> currentLocale == tag })
+        }
+
+        if (ThemeConfig.uiStyle == UiStyle.MIUIX) {
+            MiuixDialog(
+                show = true,
+                windowLevel = true,
+                title = stringResource(R.string.settings_language),
+                onDismissRequest = onDismiss,
+            ) {
+                Column {
+                    Column(
+                        Modifier
+                            .heightIn(max = 380.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        allOptions.forEach { (tag, displayName) ->
+                            RadioButtonPreference(
+                                title = displayName,
+                                selected = tag == currentLocale,
+                                onClick = {
+                                    prefs.putString("app_locale", tag)
+                                    onDismiss()
+                                    onLanguageSelected(tag)
+                                },
+                            )
+                        }
+                    }
+                    PopupTextButton(
+                        text = stringResource(R.string.cancel),
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                }
+            }
+            return
         }
 
         SettingsChooseDialog(

@@ -368,6 +368,7 @@ fun PopupTextButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     primary: Boolean = false,
+    destructive: Boolean = false,
 ) {
     val scheme = MiuixTheme.colorScheme
     if (LocalInGlassPopup.current) {
@@ -376,7 +377,11 @@ fun PopupTextButton(
                 .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
                 .popupGlass(
                     RoundedCornerShape(50),
-                    if (primary) scheme.primary.copy(alpha = 0.7f) else scheme.onSurface.copy(alpha = 0.1f),
+                    when {
+                        destructive -> scheme.error.copy(alpha = 0.75f)
+                        primary -> scheme.primary.copy(alpha = 0.7f)
+                        else -> scheme.onSurface.copy(alpha = 0.1f)
+                    },
                 )
                 .clip(RoundedCornerShape(50))
                 .clickable(enabled = enabled, onClick = onClick)
@@ -386,12 +391,20 @@ fun PopupTextButton(
             Text(
                 text = text,
                 fontWeight = FontWeight.Medium,
-                color = if (primary) scheme.onPrimary else scheme.onSurface,
+                color = when {
+                    destructive -> scheme.onError
+                    primary -> scheme.onPrimary
+                    else -> scheme.onSurface
+                },
             )
         }
         return
     }
-    val colors = if (primary) ButtonDefaults.textButtonColorsPrimary() else ButtonDefaults.textButtonColors()
+    val colors = when {
+        destructive -> ButtonDefaults.textButtonColors(color = scheme.error, textColor = scheme.onError)
+        primary -> ButtonDefaults.textButtonColorsPrimary()
+        else -> ButtonDefaults.textButtonColors()
+    }
     TextButton(text = text, onClick = onClick, modifier = modifier, enabled = enabled, colors = colors)
 }
 

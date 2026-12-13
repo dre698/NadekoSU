@@ -1,5 +1,8 @@
 package com.nadekosu.ui.screen.themeSettings.component
 
+import com.nadekosu.ui.component.GlassPopup
+import com.nadekosu.ui.component.popupGlassActive
+import androidx.compose.foundation.clickable
 import android.media.MediaMetadataRetriever
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.produceState
@@ -184,6 +187,19 @@ fun ThemePreviewDialog(
     previewState: ThemePreviewState,
     onDismiss: () -> Unit,
 ) {
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+        GlassPopup(
+            show = show,
+            onDismissRequest = onDismiss,
+            alignment = Alignment.Center,
+            contentPadding = 24.dp,
+        ) {
+            Box(Modifier.clickable(onClick = onDismiss)) {
+                MiniPhonePreview(state = previewState, modifier = Modifier.width(220.dp))
+            }
+        }
+        return
+    }
     if (!show) return
     Dialog(onDismissRequest = onDismiss) {
         Surface(

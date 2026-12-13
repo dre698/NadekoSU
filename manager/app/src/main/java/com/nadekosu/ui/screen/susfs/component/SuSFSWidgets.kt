@@ -438,23 +438,17 @@ internal fun SuSFSDialog(
                     .padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                MiuixTextButton(
+                com.nadekosu.ui.component.PopupTextButton(
                     text = dismissText,
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 )
-                MiuixTextButton(
+                com.nadekosu.ui.component.PopupTextButton(
                     text = confirmText,
                     onClick = onConfirm,
                     modifier = Modifier.weight(1f),
-                    colors = if (destructive) {
-                        MiuixButtonDefaults.textButtonColors(
-                            color = MiuixTheme.colorScheme.error,
-                            textColor = MiuixTheme.colorScheme.onError,
-                        )
-                    } else {
-                        MiuixButtonDefaults.textButtonColorsPrimary()
-                    },
+                    primary = !destructive,
+                    destructive = destructive,
                 )
             }
         }

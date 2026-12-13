@@ -1,5 +1,8 @@
 package com.nadekosu.ui.screen.themeSettings
 
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.component.popupGlassActive
+import com.nadekosu.ui.component.MiuixMessageDialog
 import com.nadekosu.ui.component.AdaptiveTopAppBar
 import androidx.compose.material.icons.twotone.UnfoldLess
 import androidx.compose.material.icons.twotone.VerticalAlignTop
@@ -1356,25 +1359,38 @@ internal fun rememberThemePackageActions(
     }
 
     pendingImport?.let { imported ->
-        AlertDialog(
+        val confirmImport: () -> Unit = {
+            pendingImport = null
+            applyScope.launch {
+                ThemePackageApplier.apply(
+                    context = context,
+                    data = imported.data,
+                    background = imported.backgroundFile,
+                    banner = imported.bannerFile,
+                    settingsViewModel = settingsViewModel,
+                    homeViewModel = homeViewModel,
+                )
+                Toast.makeText(context, R.string.theme_import_success, Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+            NadekoMiuixTheme {
+                MiuixMessageDialog(
+                    show = true,
+                    title = stringResource(R.string.theme_import_confirm_title),
+                    message = stringResource(R.string.theme_import_confirm_text),
+                    confirmText = stringResource(R.string.confirm),
+                    dismissText = stringResource(R.string.cancel),
+                    onConfirm = confirmImport,
+                    onDismiss = { pendingImport = null },
+                )
+            }
+        } else AlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text(stringResource(R.string.theme_import_confirm_title)) },
             text = { Text(stringResource(R.string.theme_import_confirm_text)) },
             confirmButton = {
-                TextButton(onClick = {
-                    pendingImport = null
-                    applyScope.launch {
-                        ThemePackageApplier.apply(
-                            context = context,
-                            data = imported.data,
-                            background = imported.backgroundFile,
-                            banner = imported.bannerFile,
-                            settingsViewModel = settingsViewModel,
-                            homeViewModel = homeViewModel,
-                        )
-                        Toast.makeText(context, R.string.theme_import_success, Toast.LENGTH_SHORT).show()
-                    }
-                }) { Text(stringResource(R.string.confirm)) }
+                TextButton(onClick = confirmImport) { Text(stringResource(R.string.confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingImport = null }) {
@@ -1385,26 +1401,39 @@ internal fun rememberThemePackageActions(
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        val confirmReset: () -> Unit = {
+            showResetDialog = false
+            applyScope.launch {
+                ThemePackageApplier.apply(
+                    context = context,
+                    data = ThemePackage(),
+                    background = null,
+                    banner = null,
+                    settingsViewModel = settingsViewModel,
+                    homeViewModel = homeViewModel,
+                    isReset = true,
+                )
+                Toast.makeText(context, R.string.theme_reset_done, Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+            NadekoMiuixTheme {
+                MiuixMessageDialog(
+                    show = true,
+                    title = stringResource(R.string.theme_reset_confirm_title),
+                    message = stringResource(R.string.theme_reset_confirm_text),
+                    confirmText = stringResource(R.string.confirm),
+                    dismissText = stringResource(R.string.cancel),
+                    onConfirm = confirmReset,
+                    onDismiss = { showResetDialog = false },
+                )
+            }
+        } else AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(R.string.theme_reset_confirm_title)) },
             text = { Text(stringResource(R.string.theme_reset_confirm_text)) },
             confirmButton = {
-                TextButton(onClick = {
-                    showResetDialog = false
-                    applyScope.launch {
-                        ThemePackageApplier.apply(
-                            context = context,
-                            data = ThemePackage(),
-                            background = null,
-                            banner = null,
-                            settingsViewModel = settingsViewModel,
-                            homeViewModel = homeViewModel,
-                            isReset = true,
-                        )
-                        Toast.makeText(context, R.string.theme_reset_done, Toast.LENGTH_SHORT).show()
-                    }
-                }) { Text(stringResource(R.string.confirm)) }
+                TextButton(onClick = confirmReset) { Text(stringResource(R.string.confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {

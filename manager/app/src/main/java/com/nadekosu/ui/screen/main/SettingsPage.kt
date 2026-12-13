@@ -1,5 +1,9 @@
 package com.nadekosu.ui.screen.main
 
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.component.popupGlassActive
+import com.nadekosu.ui.component.GlassSheet
+import com.nadekosu.ui.component.PopupTextButton
 import com.nadekosu.ui.component.TopBarScope
 import com.nadekosu.ui.component.AdaptiveTopAppBar
 import com.nadekosu.ui.component.rememberMainScrollBehavior
@@ -657,6 +661,28 @@ internal fun LogBottomSheet(
     onSaveLog: () -> Unit,
     onShareLog: () -> Unit
 ) {
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+        NadekoMiuixTheme {
+            GlassSheet(
+                show = true,
+                title = stringResource(R.string.send_log),
+                onDismissRequest = onDismiss,
+            ) {
+                PopupTextButton(
+                    text = stringResource(R.string.save_log),
+                    onClick = onSaveLog,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                PopupTextButton(
+                    text = stringResource(R.string.send_log),
+                    onClick = onShareLog,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    primary = true,
+                )
+            }
+        }
+        return
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceBright,

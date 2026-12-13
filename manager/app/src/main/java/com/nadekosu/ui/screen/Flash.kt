@@ -1,5 +1,9 @@
 package com.nadekosu.ui.screen
 
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.component.popupGlassActive
+import com.nadekosu.ui.component.MiuixDialog
+import com.nadekosu.ui.component.PopupTextButton
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -222,7 +226,30 @@ fun FlashScreen(flashIt: FlashIt) {
 
     val alertDialog = rememberCustomDialog { dismiss: () -> Unit ->
         val uriHandler = LocalUriHandler.current
-        AlertDialog(
+        if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+            NadekoMiuixTheme {
+                MiuixDialog(
+                    show = true,
+                    onDismissRequest = { dismiss() },
+                    title = stringResource(R.string.warning_of_meta_module_title),
+                ) {
+                    top.yukonga.miuix.kmp.basic.Text(
+                        text = stringResource(R.string.warning_of_meta_module_summary),
+                    )
+                    PopupTextButton(
+                        text = stringResource(R.string.learn_more),
+                        onClick = { uriHandler.openUri("https://kernelsu.org/guide/metamodule.html") },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                    PopupTextButton(
+                        text = stringResource(android.R.string.ok),
+                        onClick = { dismiss() },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        primary = true,
+                    )
+                }
+            }
+        } else AlertDialog(
             onDismissRequest = { dismiss() },
             icon = {
                 Icon(Icons.TwoTone.Info, contentDescription = null)

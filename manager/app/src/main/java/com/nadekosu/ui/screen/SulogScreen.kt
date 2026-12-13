@@ -1,5 +1,11 @@
 package com.nadekosu.ui.screen
 
+import com.nadekosu.ui.theme.NadekoMiuixTheme
+import com.nadekosu.ui.component.popupGlassActive
+import com.nadekosu.ui.component.MiuixDialog
+import com.nadekosu.ui.component.PopupTextButton
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -723,6 +729,27 @@ private fun SulogDetailDialog(
     entry: SulogEntry,
     onDismiss: () -> Unit,
 ) {
+    if (ThemeConfig.uiStyle == UiStyle.MIUIX && popupGlassActive()) {
+        NadekoMiuixTheme {
+            MiuixDialog(show = true, onDismissRequest = onDismiss, title = sulogEntryTitle(entry)) {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    SelectionContainer {
+                        top.yukonga.miuix.kmp.basic.Text(
+                            text = sulogEntryDetailText(entry),
+                            fontFamily = monospaceFontFamily(),
+                        )
+                    }
+                }
+                PopupTextButton(
+                    text = stringResource(android.R.string.ok),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    primary = true,
+                )
+            }
+        }
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(sulogEntryTitle(entry)) },

@@ -266,78 +266,85 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
             WindowInsetsSides.Top + WindowInsetsSides.Horizontal
         ),
     ) { innerPadding ->
-        top.yukonga.miuix.kmp.basic.PullToRefresh(
-            isRefreshing = uiState.isRefreshing,
-            onRefresh = { viewModel.refreshData(context, refreshUI = true) },
-            pullToRefreshState = top.yukonga.miuix.kmp.basic.rememberPullToRefreshState(),
-            contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
-            topAppBarScrollBehavior = scrollBehavior,
+        // Keep the blur source and page colour on a static box: on the list they move with the
+        // pull and their opaque background hides the refresh indicator.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .blurSource()
+                .background(if (hasBackground) Color.Transparent else surface),
         ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blurSource()
-                    .background(if (hasBackground) Color.Transparent else surface)
-                    .overScrollVertical()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 12.dp,
-                    bottom = innerPadding.calculateBottomPadding() + bottomPadding + 12.dp,
-                ),
+            top.yukonga.miuix.kmp.basic.PullToRefresh(
+                isRefreshing = uiState.isRefreshing,
+                onRefresh = { viewModel.refreshData(context, refreshUI = true) },
+                pullToRefreshState = top.yukonga.miuix.kmp.basic.rememberPullToRefreshState(),
+                contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
+                topAppBarScrollBehavior = scrollBehavior,
             ) {
-                item {
-                    Column(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        if (uiState.isCoreDataLoaded) {
-                            MiuixHomeWarnings(uiState)
-                            MiuixStatusCard(
-                                uiState = uiState,
-                                moduleUpdateCount = moduleUpdateCount,
-                                big = dashboard,
-                                bannerFile = if (dashboard) bannerFile else null,
-                                dynamicFile = dynamicFile,
-                                onClickInstall = {
-                                    navigator.push(Route.Install(preselectedKernelUri = null))
-                                },
-                                onClickJailbreak = {
-                                    loadingDialog.showLoading()
-                                    context.startService(Intent(context, MagicaService::class.java))
-                                    scope.launch(Dispatchers.IO) {
-                                        delay(30_000)
-                                        withContext(Dispatchers.Main) {
-                                            loadingDialog.hide()
-                                            Toast.makeText(
-                                                context,
-                                                R.string.jailbreak_timeout,
-                                                Toast.LENGTH_LONG
-                                            ).show()
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .overScrollVertical()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 12.dp,
+                        bottom = innerPadding.calculateBottomPadding() + bottomPadding + 12.dp,
+                    ),
+                ) {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (uiState.isCoreDataLoaded) {
+                                MiuixHomeWarnings(uiState)
+                                MiuixStatusCard(
+                                    uiState = uiState,
+                                    moduleUpdateCount = moduleUpdateCount,
+                                    big = dashboard,
+                                    bannerFile = if (dashboard) bannerFile else null,
+                                    dynamicFile = dynamicFile,
+                                    onClickInstall = {
+                                        navigator.push(Route.Install(preselectedKernelUri = null))
+                                    },
+                                    onClickJailbreak = {
+                                        loadingDialog.showLoading()
+                                        context.startService(Intent(context, MagicaService::class.java))
+                                        scope.launch(Dispatchers.IO) {
+                                            delay(30_000)
+                                            withContext(Dispatchers.Main) {
+                                                loadingDialog.hide()
+                                                Toast.makeText(
+                                                    context,
+                                                    R.string.jailbreak_timeout,
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
                                         }
-                                    }
-                                },
-                            )
-                            if (dashboard && uiState.systemStatus.ksuVersion != null) {
-                                MiuixCountTiles(uiState)
+                                    },
+                                )
+                                if (dashboard && uiState.systemStatus.ksuVersion != null) {
+                                    MiuixCountTiles(uiState)
+                                }
+                            }
+
+                            MiuixManagerUpdateCard(uiState.stableManagerUpdate)
+                            MiuixManagerUpdateCard(uiState.betaManagerUpdate)
+                            if (uiState.isBetaManagerUpdateCheckFailed) {
+                                MiuixWarningCard(stringResource(R.string.beta_update_check_failed))
                             }
                         }
-
-                        MiuixManagerUpdateCard(uiState.stableManagerUpdate)
-                        MiuixManagerUpdateCard(uiState.betaManagerUpdate)
-                        if (uiState.isBetaManagerUpdateCheckFailed) {
-                            MiuixWarningCard(stringResource(R.string.beta_update_check_failed))
-                        }
                     }
-                }
 
-                if (uiState.isExtendedDataLoaded) {
-                    item { MiuixInfoSections(uiState, combined = dashboard) }
-                }
+                    if (uiState.isExtendedDataLoaded) {
+                        item { MiuixInfoSections(uiState, combined = dashboard) }
+                    }
 
-                if (!uiState.isSimpleMode && !uiState.isHideLinkCard) {
-                    item { MiuixLearnMoreCard(uiState.showHomeCardIcons || dashboard) }
+                    if (!uiState.isSimpleMode && !uiState.isHideLinkCard) {
+                        item { MiuixLearnMoreCard(uiState.showHomeCardIcons || dashboard) }
+                    }
                 }
             }
         }

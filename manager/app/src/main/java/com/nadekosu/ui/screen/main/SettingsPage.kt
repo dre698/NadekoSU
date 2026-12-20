@@ -473,6 +473,17 @@ private fun MaterialSettingsPage(bottomPadding: Dp) {
                                     },
                                 )
                             }
+                            item {
+                                SettingsSwitchWidget(
+                                    icon = Icons.TwoTone.RestartAlt,
+                                    title = stringResource(id = R.string.settings_bootloop_protect),
+                                    description = stringResource(id = R.string.settings_bootloop_protect_summary),
+                                    checked = uiState.isBootloopProtectEnabled,
+                                    onCheckedChange = { checked ->
+                                        settingsViewModel.handleBootloopProtectChange(context, checked)
+                                    },
+                                )
+                            }
                             item(
                                 visible = Build.SUPPORTED_ABIS.contains("arm64-v8a")
                             ) {

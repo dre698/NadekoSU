@@ -794,4 +794,7 @@ Diaktifkan: Aktifkan pemalsuan sus tcontext dari \'su\' dengan \'u:r:priv_app:s0
     <string name="top_bar_liquid_glass_summary">Gunakan top bar liquid glass (Android 13+)</string>
     <string name="popup_liquid_glass">Liquid glass pop up</string>
     <string name="popup_liquid_glass_summary">Efek kaca pada menu dan dialog (Android 13+)</string>
+    <string name="settings_bootloop_protect">Proteksi bootloop</string>
+    <string name="settings_bootloop_protect_summary">Nonaktifkan semua modul lalu reboot setelah boot gagal berulang, boot timeout, atau SystemUI gagal</string>
+    <string name="settings_bootloop_protect_failed">Gagal mengubah proteksi bootloop</string>
 </resources>

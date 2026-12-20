@@ -98,6 +98,13 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
         warn!("prune modules failed: {e}");
     }
 
+    // 5b. Bootloop guard for temp root: repeated sessions that never became stable.
+    if crate::android::bootloop_protect::on_late_load() {
+        warn!("bootloop protection tripped: modules disabled, skipping module stages");
+        restart_manager(package_name);
+        return Ok(());
+    }
+
     if let Err(e) = restorecon::restorecon() {
         warn!("restorecon failed: {e}");
     }
@@ -144,7 +151,16 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     // 14. Execute boot-completed stage scripts (non-blocking)
     init_event::run_stage("boot-completed", false);
 
-    // 15. Restart Manager so it gets a fresh ksu fd from the newly loaded kernel module
+    // 15. Watch this session; it is only counted as good once SystemUI stays up
+    crate::android::bootloop_protect::start_late_load_confirm();
+
+    // 16. Restart Manager so it gets a fresh ksu fd from the newly loaded kernel module
+    restart_manager(package_name);
+
+    Ok(())
+}
+
+fn restart_manager(package_name: &str) {
     info!("Restarting KernelSU Manager {package_name}...");
     let _ = Command::new("am")
         .args(["force-stop", package_name])
@@ -152,6 +168,4 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     let _ = Command::new("am")
         .args(["start", "-n", &format!("{package_name}/.ui.MainActivity")])
         .status();
-
-    Ok(())
 }

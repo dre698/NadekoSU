@@ -42,6 +42,11 @@ pub fn on_post_data_fs() -> Result<()> {
         return Ok(());
     }
 
+    // Bootloop guard: after repeated failed boots this disables all modules and reboots.
+    if crate::android::bootloop_protect::on_post_fs_data() {
+        return Ok(());
+    }
+
     let safe_mode = crate::android::utils::is_safe_mode();
 
     if safe_mode {
@@ -179,11 +184,13 @@ pub fn on_services() {
     }
 
     info!("on_services triggered!");
+    crate::android::bootloop_protect::start_watchdog();
     run_stage("service", false);
 }
 
 pub fn on_boot_completed() {
     crate::android::susfs::lkm::confirm_boot();
+    crate::android::bootloop_protect::confirm_boot();
 
     if let Err(e) = ksucalls::ensure_uapi_version_matched() {
         error!("{e:#}, skip on_boot_completed");

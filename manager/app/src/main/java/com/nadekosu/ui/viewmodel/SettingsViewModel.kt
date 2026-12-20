@@ -35,8 +35,10 @@ import com.nadekosu.ui.theme.saveUseBuiltinMonoFont
 import com.nadekosu.ui.util.execKsud
 import com.nadekosu.ui.util.getFeaturePersistValue
 import com.nadekosu.ui.util.getBootHideStatus
+import com.nadekosu.ui.util.getBootloopProtectStatus
 import com.nadekosu.ui.util.getFeatureStatus
 import com.nadekosu.ui.util.setBootHideEnabled
+import com.nadekosu.ui.util.setBootloopProtectEnabled
 import com.topjohnwu.superuser.ShellUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +118,7 @@ data class SettingsUiState(
     val selinuxHideStatus: String = "",
     val isSelinuxHideEnabled: Boolean = false,
     val isBootHideEnabled: Boolean = false,
+    val isBootloopProtectEnabled: Boolean = false,
     val defaultUmountModules: Boolean = false,
 )
 
@@ -243,6 +246,9 @@ class SettingsViewModel : ViewModel() {
                         false
                     ),
                     isBootHideEnabled = runCatching { getBootHideStatus() == "enabled" }.getOrDefault(
+                        false
+                    ),
+                    isBootloopProtectEnabled = runCatching { getBootloopProtectStatus() == "enabled" }.getOrDefault(
                         false
                     ),
                     defaultUmountModules = runCatching { Natives.isDefaultUmountModules() }.getOrDefault(
@@ -582,6 +588,18 @@ class SettingsViewModel : ViewModel() {
             if (Natives.setSuLogEnabled(checked)) {
                 execKsud("feature save", true)
                 _uiState.update { it.copy(isSuLogEnabled = checked) }
+            }
+        }
+    }
+
+    fun handleBootloopProtectChange(context: Context, checked: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = setBootloopProtectEnabled(checked)
+            if (ok) _uiState.update { it.copy(isBootloopProtectEnabled = checked) }
+            if (!ok) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, R.string.settings_bootloop_protect_failed, Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

@@ -169,6 +169,12 @@ enum Commands {
         command: crate::android::boot_hide::Command,
     },
 
+    /// Built-in bootloop protection (boot counter + watchdog)
+    BootloopProtect {
+        #[command(subcommand)]
+        command: crate::android::bootloop_protect::Command,
+    },
+
     /// Manage susfs component
     Susfs(susfs::cli::SusfsArgs),
 
@@ -602,6 +608,7 @@ pub fn run() -> Result<()> {
         Commands::AnyKernel3 { zip, slot } => anykernel3::flash(&zip, slot),
         Commands::Susfs(args) => crate::android::susfs::cli::run_main(args),
         Commands::BootHide { command } => crate::android::boot_hide::run(&command),
+        Commands::BootloopProtect { command } => crate::android::bootloop_protect::run(&command),
         Commands::PostFsData => init_event::on_post_data_fs(),
         Commands::BootCompleted => {
             init_event::on_boot_completed();

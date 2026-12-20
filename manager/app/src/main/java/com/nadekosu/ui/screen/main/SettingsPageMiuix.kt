@@ -447,6 +447,15 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
                                 settingsViewModel.handleBootHideChange(context, checked)
                             },
                         )
+                        SwitchPreference(
+                            title = stringResource(R.string.settings_bootloop_protect),
+                            summary = stringResource(R.string.settings_bootloop_protect_summary),
+                            startAction = { MiuixPrefIcon(Icons.Rounded.VerifiedUser) },
+                            checked = uiState.isBootloopProtectEnabled,
+                            onCheckedChange = { checked ->
+                                settingsViewModel.handleBootloopProtectChange(context, checked)
+                            },
+                        )
                         if (Build.SUPPORTED_ABIS.contains("arm64-v8a")) {
                             val lkmState = susfsLkm
                             SwitchPreference(

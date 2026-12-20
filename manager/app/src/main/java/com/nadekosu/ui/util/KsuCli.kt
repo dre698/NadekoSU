@@ -173,6 +173,16 @@ suspend fun getBootHideStatus(): String = withContext(Dispatchers.IO) {
 fun setBootHideEnabled(enabled: Boolean): Boolean =
     execKsud("boot-hide ${if (enabled) "enable" else "disable"}", true)
 
+/** "enabled" or "disabled"; empty when ksud could not be reached. */
+suspend fun getBootloopProtectStatus(): String = withContext(Dispatchers.IO) {
+    val out = getRootShell().newJob()
+        .add("${getKsuDaemonPath()} bootloop-protect status").to(ArrayList<String>(), null).exec().out
+    out.firstOrNull()?.trim().orEmpty()
+}
+
+fun setBootloopProtectEnabled(enabled: Boolean): Boolean =
+    execKsud("bootloop-protect ${if (enabled) "enable" else "disable"}", true)
+
 suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val out = shell.newJob()

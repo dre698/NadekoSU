@@ -1,5 +1,6 @@
 pub mod cli;
 mod boot_hide;
+mod bootloop_protect;
 mod debug;
 mod dynamic_manager;
 mod feature;

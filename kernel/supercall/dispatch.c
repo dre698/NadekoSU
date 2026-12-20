@@ -16,6 +16,7 @@
 #include "supercall/internal.h"
 #include "arch.h"
 #include "policy/allowlist.h"
+#include "policy/uid_policy.h"
 #include "policy/feature.h"
 #include "klog.h" // IWYU pragma: keep
 #include "runtime/ksud.h"
@@ -1440,6 +1441,18 @@ static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
         .name = "GET_KERNEL_PATCH_IMPLEMENT", 
         .handler = do_get_kernel_patch_implement, 
         .perm_check = manager_or_root 
+    },
+    {
+        .cmd = KSU_IOCTL_GET_UID_POLICY_SNAPSHOT,
+        .name = "GET_UID_POLICY_SNAPSHOT",
+        .handler = ksu_uid_policy_get_snapshot,
+        .perm_check = manager_or_root
+    },
+    {
+        .cmd = KSU_IOCTL_GET_UID_POLICY_EVENT_FD,
+        .name = "GET_UID_POLICY_EVENT_FD",
+        .handler = ksu_uid_policy_get_event_fd,
+        .perm_check = manager_or_root
     },
     { 
         .cmd = 0, 

@@ -7,6 +7,7 @@
 #include "ksu.h"
 #include "uapi/supercall.h"
 #include "compat/kernel_compat.h"
+#include "policy/uid_policy.h"
 
 u16 ksu_last_manager_appid = KSU_INVALID_APPID;
 
@@ -80,6 +81,7 @@ void ksu_register_manager(u32 uid, u8 signature_index)
 
     if (ksu_last_manager_appid == KSU_INVALID_APPID)
         ksu_last_manager_appid = appid;
+    ksu_uid_policy_manager_changed();
     return;
 }
 
@@ -103,6 +105,7 @@ void ksu_unregister_manager(u32 uid)
             list_del_rcu(&pos->list);
             spin_unlock(&ksu_manager_list_write_lock);
             kfree_rcu(pos, rcu);
+            ksu_uid_policy_manager_changed();
             return;
         }
 
@@ -136,6 +139,7 @@ void ksu_unregister_manager_by_signature_index(u8 signature_index)
             list_del_rcu(&pos->list);
             spin_unlock(&ksu_manager_list_write_lock);
             kfree_rcu(pos, rcu);
+            ksu_uid_policy_manager_changed();
             return;
         }
 

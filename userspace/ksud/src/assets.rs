@@ -3,6 +3,7 @@ use rust_embed::RustEmbed;
 
 #[cfg(target_os = "android")]
 mod android {
+    use anyhow::Context;
     use const_format::concatcp;
 
     use crate::{
@@ -17,11 +18,41 @@ mod android {
     pub const BOOTCTL_PATH: &str = concatcp!(BINARY_DIR, "bootctl");
     pub const MKBOOTFS_PATH: &str = concatcp!(BINARY_DIR, "mkbootfs");
 
-    /// Create the ksu_susfs -> ksud hard link (it shares the same inode as ksud).
+    fn is_daemon_link(link: &std::path::Path, daemon: &std::path::Path) -> bool {
+        use std::os::unix::fs::MetadataExt;
+
+        if std::fs::read_link(link).ok().as_deref() == Some(daemon) {
+            return true;
+        }
+
+        (|| -> std::io::Result<bool> {
+            let link_meta = std::fs::symlink_metadata(link)?;
+            let daemon_meta = std::fs::metadata(daemon)?;
+            Ok(link_meta.dev() == daemon_meta.dev() && link_meta.ino() == daemon_meta.ino())
+        })()
+        .unwrap_or(false)
+    }
+
+    /// Create the ksu_susfs -> ksud link, falling back to a symlink if hard
+    /// linking is not permitted (for example when `/data/adb/ksud` is marked
+    /// immutable for a dynamic manager).
     pub fn ensure_susfs_link() -> anyhow::Result<()> {
-        let ksu_susfs = KSU_SUSFS;
+        let ksu_susfs = std::path::Path::new(KSU_SUSFS);
+        let daemon = std::path::Path::new(DAEMON_PATH);
+
+        if is_daemon_link(ksu_susfs, daemon) {
+            return Ok(());
+        }
+
         let _ = std::fs::remove_file(ksu_susfs);
-        std::fs::hard_link(DAEMON_PATH, ksu_susfs)?;
+        if let Err(err) = std::fs::hard_link(daemon, ksu_susfs) {
+            if err.kind() == std::io::ErrorKind::PermissionDenied {
+                std::os::unix::fs::symlink(daemon, ksu_susfs)
+                    .with_context(|| format!("failed to symlink {KSU_SUSFS}"))?;
+            } else {
+                return Err(err).with_context(|| format!("failed to link {KSU_SUSFS}"));
+            }
+        }
         Ok(())
     }
 
@@ -78,7 +109,8 @@ mod android {
         // Create resetprop -> ksud symlink (resetprop is now built into ksud)
         let resetprop_link = RESETPROP_PATH;
         let _ = std::fs::remove_file(resetprop_link);
-        std::os::unix::fs::symlink("/data/adb/ksud", resetprop_link)?;
+        std::os::unix::fs::symlink("/data/adb/ksud", resetprop_link)
+            .with_context(|| format!("failed to symlink {resetprop_link}"))?;
 
         // Create the ksu_susfs -> ksud hard link only while the SUSFS manager is
         // enabled. Never remove the link here at boot: it may belong to a

@@ -202,7 +202,7 @@ private fun MiuixHomeContent(bottomPadding: Dp) {
             TopBarScope(autoHide) {
                 Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
                     if (ThemeConfig.topBarCompact) {
-                        MiuixPillTitle(homeTitle()) { shownTitle ->
+                        MiuixPillTitle(homeTitle(), small = true) { shownTitle ->
                             SmallTopAppBar(
                                 color = barColor,
                                 title = shownTitle,

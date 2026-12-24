@@ -4,9 +4,13 @@ import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +33,7 @@ import com.nadekosu.ui.component.liquid.vibrancy
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.util.LocalBlurState
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -84,30 +89,41 @@ fun Modifier.glassPill(
  * blanked and redrawn in its own pill at the collapsed position.
  */
 @Composable
-fun MiuixPillTitle(title: String, bar: @Composable (String) -> Unit) {
+fun MiuixPillTitle(title: String, small: Boolean = false, bar: @Composable (String) -> Unit) {
     val show = topBarPillsActive() && LocalTopBarScroll.current?.scrolled == true
     Box {
         bar(if (show) "" else title)
         if (show) {
+            // Same insets and title centre as the Miuix bar, so the title does not move with the pill
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(top = 2.dp)
-                    .height(40.dp)
-                    .widthIn(max = 200.dp)
-                    .glassPill(tint = MiuixTheme.colorScheme.surfaceContainer)
-                    .padding(horizontal = 18.dp),
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
+                    .height(
+                        if (small) TopAppBarDefaults.SmallTopAppBarCenterHeight
+                        else TopAppBarDefaults.CollapsedHeight
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = title,
-                    fontSize = MiuixTheme.textStyles.title3.fontSize,
-                    fontWeight = FontWeight.Medium,
-                    color = MiuixTheme.colorScheme.onBackground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Box(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .widthIn(max = 200.dp)
+                        .glassPill(tint = MiuixTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 18.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = title,
+                        fontSize = MiuixTheme.textStyles.title3.fontSize,
+                        fontWeight = FontWeight.Medium,
+                        color = MiuixTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

@@ -250,7 +250,7 @@ fun MiuixPageScaffold(
                           .blurEffect(blurTint, pills = true)
                   ) {
                     val pillTint = MiuixTheme.colorScheme.surfaceContainer
-                    MiuixPillTitle(title) { shownTitle ->
+                    MiuixPillTitle(title, small = smallTitle || ThemeConfig.topBarCompact) { shownTitle ->
                         if (smallTitle || ThemeConfig.topBarCompact) {
                             SmallTopAppBar(
                                 title = shownTitle,

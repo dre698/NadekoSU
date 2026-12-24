@@ -51,6 +51,7 @@ fun MiuixLogPage(
         subtitle = subtitle,
         onBack = onBack,
         listState = listState,
+        clipBelowBar = true,
         actions = {
             MiuixBarAction(
                 icon = Icons.Rounded.Save,

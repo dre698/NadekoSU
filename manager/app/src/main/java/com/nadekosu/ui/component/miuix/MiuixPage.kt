@@ -1,7 +1,11 @@
 package com.nadekosu.ui.component.miuix
 
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import com.nadekosu.ui.component.glassPill
@@ -154,6 +158,8 @@ fun MiuixListPage(
     onRefresh: () -> Unit = {},
     overlay: @Composable () -> Unit = {},
     pinnedHeader: (@Composable () -> Unit)? = null,
+    /** Keeps the list under the bar's edge, for pages that scroll themselves and never collapse it. */
+    clipBelowBar: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     MiuixPageScaffold(
@@ -170,10 +176,11 @@ fun MiuixListPage(
         overlay = overlay,
         topBarBottom = pinnedHeader,
         listState = listState,
+        collapseWithList = clipBelowBar,
     ) { innerPadding, scrollBehavior ->
         val topInset = innerPadding.calculateTopPadding()
         val padding = PaddingValues(
-            top = topInset + 12.dp,
+            top = if (clipBelowBar) 12.dp else topInset + 12.dp,
             bottom = innerPadding.calculateBottomPadding() + bottomPadding + 12.dp,
         )
         val list = @Composable {
@@ -181,6 +188,8 @@ fun MiuixListPage(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(top = if (clipBelowBar) topInset else 0.dp)
+                    .clipToBounds()
                     .overScrollVertical()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = padding,
@@ -219,6 +228,8 @@ fun MiuixPageScaffold(
     overlay: @Composable () -> Unit = {},
     topBarBottom: (@Composable () -> Unit)? = null,
     listState: LazyListState? = null,
+    /** Also collapse the bar when the list is scrolled from code, which sends no nested scroll. */
+    collapseWithList: Boolean = false,
     content: @Composable (PaddingValues, ScrollBehavior) -> Unit,
 ) {
     NadekoMiuixTheme {
@@ -230,6 +241,19 @@ fun MiuixPageScaffold(
         val autoHide = rememberTopBarAutoHide()
         // A list that kept its position through a UI style switch must not start with an open bar
         if (listState != null) SyncTopBarWithList(scrollBehavior.state, listState, autoHide)
+        if (collapseWithList && listState != null) {
+            LaunchedEffect(listState) {
+                snapshotFlow { listState.canScrollBackward }.collect { scrolled ->
+                    val state = scrollBehavior.state
+                    val limit = state.heightOffsetLimit
+                    // The limit is -Float.MAX_VALUE until measured, and 0 for a small bar
+                    if (scrolled && limit < 0f && limit > -Float.MAX_VALUE) {
+                        autoHide.seedScrolled()
+                        animate(state.heightOffset, limit) { value, _ -> state.heightOffset = value }
+                    }
+                }
+            }
+        }
         val blur = ThemeConfig.isEnableBlur && LocalBlurState.current != null &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val barColor = if (blur) {

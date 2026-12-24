@@ -239,10 +239,11 @@ private fun MiuixThemeSettingsContent() {
         topBar = {
             TopBarScope(autoHide) {
                 Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
-                    MiuixPillTitle(stringResource(R.string.theme_settings)) { shownTitle ->
+                    MiuixPillTitle(stringResource(R.string.theme_settings), scrollBehavior) { shownTitle, largeTitle ->
                         TopAppBar(
                             color = if (blur || hasBackground) Color.Transparent else surface.copy(alpha = ThemeConfig.topBarAlpha),
                             title = shownTitle,
+                            largeTitle = largeTitle,
                             navigationIcon = {
                                 IconButton(
     modifier = Modifier.glassPill(tint = MiuixTheme.colorScheme.surfaceContainer),

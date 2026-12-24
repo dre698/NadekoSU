@@ -212,7 +212,7 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
             TopBarScope(autoHide) {
                 Box(Modifier.topBarAutoHide(autoHide).blurEffect(surface, pills = true)) {
                     if (ThemeConfig.topBarCompact) {
-                        MiuixPillTitle(stringResource(R.string.settings), small = true) { shownTitle ->
+                        MiuixPillTitle(stringResource(R.string.settings), scrollBehavior, small = true) { shownTitle, _ ->
                             SmallTopAppBar(
                                 color = barColor,
                                 title = shownTitle,
@@ -220,10 +220,11 @@ private fun MiuixSettingsContent(bottomPadding: Dp) {
                             )
                         }
                     } else {
-                        MiuixPillTitle(stringResource(R.string.settings)) { shownTitle ->
+                        MiuixPillTitle(stringResource(R.string.settings), scrollBehavior) { shownTitle, largeTitle ->
                             TopAppBar(
                                 color = barColor,
                                 title = shownTitle,
+                                largeTitle = largeTitle,
                                 scrollBehavior = scrollBehavior,
                             )
                         }

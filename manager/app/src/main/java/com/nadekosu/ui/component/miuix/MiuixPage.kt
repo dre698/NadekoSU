@@ -250,7 +250,7 @@ fun MiuixPageScaffold(
                           .blurEffect(blurTint, pills = true)
                   ) {
                     val pillTint = MiuixTheme.colorScheme.surfaceContainer
-                    MiuixPillTitle(title, small = smallTitle || ThemeConfig.topBarCompact) { shownTitle ->
+                    MiuixPillTitle(title, scrollBehavior, small = smallTitle || ThemeConfig.topBarCompact) { shownTitle, largeTitle ->
                         if (smallTitle || ThemeConfig.topBarCompact) {
                             SmallTopAppBar(
                                 title = shownTitle,
@@ -263,6 +263,7 @@ fun MiuixPageScaffold(
                         } else {
                             TopAppBar(
                                 title = shownTitle,
+                                largeTitle = largeTitle,
                                 subtitle = subtitle,
                                 color = Color.Transparent,
                                 navigationIcon = { Box(Modifier.glassPill(tint = pillTint)) { navigation() } },

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +34,7 @@ import com.nadekosu.ui.component.liquid.lens
 import com.nadekosu.ui.component.liquid.vibrancy
 import com.nadekosu.ui.theme.ThemeConfig
 import com.nadekosu.ui.util.LocalBlurState
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.blur.blur
@@ -85,19 +88,30 @@ fun Modifier.glassPill(
 }
 
 /**
- * The Miuix bars only take a title string, so once content is underneath the built-in title is
- * blanked and redrawn in its own pill at the collapsed position.
+ * The Miuix bars only take a title string, so while pills are on the built-in title stays blank and
+ * one title is drawn here all the time. Like the action buttons it never moves, only the glass fades in.
  */
 @Composable
-fun MiuixPillTitle(title: String, small: Boolean = false, bar: @Composable (String) -> Unit) {
-    val show = topBarPillsActive() && LocalTopBarScroll.current?.scrolled == true
+fun MiuixPillTitle(
+    title: String,
+    scrollBehavior: ScrollBehavior,
+    small: Boolean = false,
+    bar: @Composable (title: String, largeTitle: String) -> Unit,
+) {
+    val pills = topBarPillsActive()
+    // A large bar shows its small title only once collapsed, same threshold as Miuix
+    val visible by remember(scrollBehavior, small) {
+        derivedStateOf { small || scrollBehavior.state.collapsedFraction * 3f >= 1f }
+    }
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "pillTitle")
     Box {
-        bar(if (show) "" else title)
-        if (show) {
+        bar(if (pills) "" else title, title)
+        if (pills && alpha > 0f) {
             // Same insets and title centre as the Miuix bar, so the title does not move with the pill
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    .graphicsLayer { this.alpha = alpha }
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
                     .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top))
@@ -119,7 +133,7 @@ fun MiuixPillTitle(title: String, small: Boolean = false, bar: @Composable (Stri
                         text = title,
                         fontSize = MiuixTheme.textStyles.title3.fontSize,
                         fontWeight = FontWeight.Medium,
-                        color = MiuixTheme.colorScheme.onBackground,
+                        color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
